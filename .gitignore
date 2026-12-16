@@ -1,0 +1,5 @@
+__pycache__/
+report/out/
+data/clay_export*.csv
+.env
+data/clay_raw_export*.csv

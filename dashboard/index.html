@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signal Engine — IntentSignal accounts</title>
+<style>
+  :root { --bg:#0f1115; --panel:#171a21; --line:#262b36; --text:#e6e8ee; --muted:#8a92a6; --accent:#5b8def; --hot:#e5735a; --warm:#e3b341; --cold:#6b7385; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:20px 28px; border-bottom:1px solid var(--line); display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  h1 { font-size:18px; margin:0; font-weight:600; }
+  .sub { color:var(--muted); font-size:13px; }
+  .spacer { flex:1; }
+  button, label.btn { background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:6px; padding:7px 12px; cursor:pointer; font:inherit; }
+  label.btn input { display:none; }
+  main { padding:20px 28px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:20px; }
+  .kpi { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:14px 16px; }
+  .kpi .v { font-size:26px; font-weight:600; }
+  .kpi .l { color:var(--muted); font-size:12px; }
+  .filters { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px; align-items:center; }
+  select, input[type=search] { background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:6px; padding:7px 10px; font:inherit; }
+  input[type=range] { accent-color:var(--accent); }
+  table { width:100%; border-collapse:collapse; background:var(--panel); border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:500; font-size:12px; cursor:pointer; user-select:none; }
+  tr.row:hover { background:#1d2130; cursor:pointer; }
+  .score { font-weight:600; font-variant-numeric:tabular-nums; }
+  .bar { height:4px; background:var(--line); border-radius:2px; margin-top:4px; width:70px; }
+  .bar i { display:block; height:100%; border-radius:2px; }
+  .tag { display:inline-block; padding:1px 7px; border-radius:10px; background:#232838; color:#b9c2d8; font-size:12px; margin:0 4px 4px 0; }
+  .detail td { background:#13161d; color:#c9cede; }
+  .detail pre { white-space:pre-wrap; font:inherit; margin:6px 0 0; padding:10px; background:var(--panel); border:1px solid var(--line); border-radius:6px; }
+  .muted { color:var(--muted); }
+  a { color:var(--accent); }
+  .empty { padding:40px; text-align:center; color:var(--muted); }
+  .banner { background:#2a2414; border:1px solid #4a3d17; color:#e3c77a; padding:8px 12px; border-radius:6px; margin-bottom:14px; display:none; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Signal Engine · IntentSignal</h1>
+    <div class="sub" id="source">No data loaded</div>
+  </div>
+  <div class="spacer"></div>
+  <label class="btn">Load Clay export (CSV)<input type="file" id="file" accept=".csv"></label>
+  <button id="sample">Load sample data</button>
+  <button id="export">Export filtered CSV</button>
+</header>
+<main>
+  <div class="banner" id="banner">Showing fictional sample data. Load your Clay export for real accounts.</div>
+  <div class="kpis" id="kpis"></div>
+  <div class="filters">
+    <input type="search" id="q" placeholder="Search company, title, reason…">
+    <select id="signal"><option value="">All signals</option></select>
+    <select id="status"><option value="">All statuses</option></select>
+    <label class="muted">Min score <input type="range" id="min" min="0" max="100" value="0"> <span id="minv">0</span></label>
+  </div>
+  <div id="tablewrap"><div class="empty">Load <code>data/clay_export.csv</code> or click “Load sample data”.</div></div>
+</main>
+<script>
+const HOT = 60;
+const ALIASES = {
+  fit_score:["icp_fit.fit_score"], reason:["icp_fit.reason"], risk:["icp_fit.risk"],
+  decision_maker_name:["decision_maker.name","Full Name"], decision_maker_title:["decision_maker.title","Job Title"],
+  decision_maker_linkedin:["decision_maker.linkedin","LinkedIn Profile"]
+};
+let rows = [], sortKey = "score", sortDir = -1, openRow = null;
+
+function parseCSV(text) {
+  const out = []; let row = [], cell = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"' && text[i+1] === '"') { cell += '"'; i++; }
+      else if (c === '"') q = false;
+      else cell += c;
+    } else if (c === '"') q = true;
+    else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && text[i+1] === "\n") i++;
+      row.push(cell); cell = ""; if (row.some(v => v !== "")) out.push(row); row = [];
+    } else cell += c;
+  }
+  if (cell !== "" || row.length) { row.push(cell); out.push(row); }
+  const head = (out.shift() || []).map(h => h.replace(/^﻿/, "").trim());
+  return out.map(r => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ""])));
+}
+
+function normalize(list) {
+  return list.map(r => {
+    for (const [k, alts] of Object.entries(ALIASES)) if (!r[k]) for (const a of alts) if (r[a]) { r[k] = r[a]; break; }
+    r.name = r.company_domain || r.company_slug || "unknown";
+    r.score = Math.round(Number(r.final_score) || Number(r.pre_score) || 0);
+    r.signals = (r.signal_types || "").split(";").map(s => s.trim()).filter(Boolean);
+    r.status = r.status || "New";
+    return r;
+  });
+}
+
+function load(text, label, sample) {
+  rows = normalize(parseCSV(text));
+  document.getElementById("source").textContent = `${label} · ${rows.length} accounts`;
+  document.getElementById("banner").style.display = sample ? "block" : "none";
+  fillSelect("signal", [...new Set(rows.flatMap(r => r.signals))].sort(), "All signals");
+  fillSelect("status", [...new Set(rows.map(r => r.status))].sort(), "All statuses");
+  render();
+}
+
+function fillSelect(id, values, all) {
+  const el = document.getElementById(id);
+  el.innerHTML = `<option value="">${all}</option>` + values.map(v => `<option>${esc(v)}</option>`).join("");
+}
+
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function color(s) { return s >= HOT ? "var(--hot)" : s >= 40 ? "var(--warm)" : "var(--cold)"; }
+
+function filtered() {
+  const q = document.getElementById("q").value.toLowerCase();
+  const sig = document.getElementById("signal").value;
+  const st = document.getElementById("status").value;
+  const min = +document.getElementById("min").value;
+  return rows.filter(r =>
+    r.score >= min && (!sig || r.signals.includes(sig)) && (!st || r.status === st) &&
+    (!q || [r.name, r.top_job_title, r.reason, r.why_now, r.decision_maker_name].join(" ").toLowerCase().includes(q))
+  ).sort((a, b) => {
+    const x = a[sortKey], y = b[sortKey];
+    return (typeof x === "number" ? x - y : String(x).localeCompare(String(y))) * sortDir;
+  });
+}
+
+function render() {
+  const list = filtered();
+  const hot = rows.filter(r => r.score >= HOT);
+  const kpis = [
+    ["Accounts with signals", rows.length],
+    [`Hot accounts (${HOT}+)`, hot.length],
+    ["Hot with decision maker", hot.filter(r => r.decision_maker_name).length],
+    ["Approved / sent", rows.filter(r => /approved|sent/i.test(r.status)).length],
+    ["Avg score (hot)", hot.length ? Math.round(hot.reduce((s, r) => s + r.score, 0) / hot.length) : "—"],
+  ];
+  document.getElementById("kpis").innerHTML = kpis.map(([l, v]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+
+  if (!list.length) { document.getElementById("tablewrap").innerHTML = `<div class="empty">No accounts match these filters.</div>`; return; }
+  const cols = [["name","Account"],["score","Score"],["top_job_title","Signal"],["decision_maker_name","Decision maker"],["why_now","Why now"],["status","Status"]];
+  let html = "<table><thead><tr>" + cols.map(([k, l]) => `<th data-k="${k}">${l}${sortKey === k ? (sortDir < 0 ? " ↓" : " ↑") : ""}</th>`).join("") + "</tr></thead><tbody>";
+  for (const r of list) {
+    html += `<tr class="row" data-n="${esc(r.name)}">
+      <td><b>${esc(r.name)}</b><div class="muted">${r.gtm_jobs_open || "?"} GTM roles open</div></td>
+      <td><span class="score" style="color:${color(r.score)}">${r.score}</span><div class="bar"><i style="width:${r.score}%;background:${color(r.score)}"></i></div></td>
+      <td>${esc(r.top_job_title)}<div>${r.signals.map(s => `<span class="tag">${esc(s)}</span>`).join("")}</div></td>
+      <td>${r.decision_maker_name ? esc(r.decision_maker_name) + `<div class="muted">${esc(r.decision_maker_title)}</div>` : '<span class="muted">—</span>'}</td>
+      <td>${esc(r.why_now || r.reason)}</td>
+      <td>${esc(r.status)}</td></tr>`;
+    if (openRow === r.name) {
+      html += `<tr class="detail"><td colspan="6">
+        <div><b>Fit reason:</b> ${esc(r.reason) || "—"} &nbsp; <b>Risk:</b> ${esc(r.risk) || "—"}</div>
+        <div><b>Job post:</b> ${r.top_job_url ? `<a href="${esc(r.top_job_url)}" target="_blank" rel="noopener">${esc(r.top_job_title)}</a>` : "—"} · newest posting ${esc(r.newest_posting) || "—"}
+        ${r.decision_maker_linkedin ? ` · <a href="${esc(r.decision_maker_linkedin)}" target="_blank" rel="noopener">LinkedIn</a>` : ""}</div>
+        ${r.email_draft ? `<pre>${esc(r.email_draft)}</pre>` : '<div class="muted">No draft yet (score below threshold or no decision maker).</div>'}
+      </td></tr>`;
+    }
+  }
+  document.getElementById("tablewrap").innerHTML = html + "</tbody></table>";
+  document.querySelectorAll("th").forEach(th => th.onclick = () => { const k = th.dataset.k; sortDir = sortKey === k ? -sortDir : -1; sortKey = k; render(); });
+  document.querySelectorAll("tr.row").forEach(tr => tr.onclick = () => { openRow = openRow === tr.dataset.n ? null : tr.dataset.n; render(); });
+}
+
+function toCSV(list) {
+  const keys = ["name","score","signal_types","top_job_title","decision_maker_name","decision_maker_title","why_now","first_line","status"];
+  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  return [keys.join(","), ...list.map(r => keys.map(k => q(r[k])).join(","))].join("\n");
+}
+
+document.getElementById("file").onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  f.text().then(t => load(t, f.name, false));
+};
+document.getElementById("sample").onclick = () =>
+  fetch("../data/sample_clay_export.csv").then(r => r.text()).then(t => load(t, "sample_clay_export.csv", true))
+    .catch(() => alert("Run `python -m http.server` from the repo root to load files by URL, or use the CSV button."));
+document.getElementById("export").onclick = () => {
+  const blob = new Blob([toCSV(filtered())], {type:"text/csv"});
+  const a = Object.assign(document.createElement("a"), {href:URL.createObjectURL(blob), download:"priority_accounts.csv"}); a.click();
+};
+["q","signal","status","min"].forEach(id => document.getElementById(id).oninput = () => { document.getElementById("minv").textContent = document.getElementById("min").value; render(); });
+
+// Auto-load the real export when served over http (python -m http.server from repo root).
+if (location.protocol.startsWith("http")) {
+  fetch("../data/clay_export.csv").then(r => r.ok ? r.text() : Promise.reject()).then(t => load(t, "clay_export.csv", false)).catch(() => {});
+}
+</script>
+</body>
+</html>
