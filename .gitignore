@@ -3,3 +3,6 @@ report/out/
 data/clay_export*.csv
 .env
 data/clay_raw_export*.csv
+outreach/out/
+outreach/contacted.csv
+EMPIEZA_AQUI.md

@@ -124,7 +124,7 @@ function filtered() {
   const min = +document.getElementById("min").value;
   return rows.filter(r =>
     r.score >= min && (!sig || r.signals.includes(sig)) && (!st || r.status === st) &&
-    (!q || [r.name, r.top_job_title, r.reason, r.why_now, r.decision_maker_name].join(" ").toLowerCase().includes(q))
+    (!q || [r.name, r.top_job_title, r.reason, r.why_now, r.why_flagged, r.tools_mentioned, r.decision_maker_name].join(" ").toLowerCase().includes(q))
   ).sort((a, b) => {
     const x = a[sortKey], y = b[sortKey];
     return (typeof x === "number" ? x - y : String(x).localeCompare(String(y))) * sortDir;
@@ -157,6 +157,8 @@ function render() {
     if (openRow === r.name) {
       html += `<tr class="detail"><td colspan="6">
         <div><b>Fit reason:</b> ${esc(r.reason) || "—"} &nbsp; <b>Risk:</b> ${esc(r.risk) || "—"}</div>
+        ${r.why_flagged ? `<div><b>Why flagged:</b> ${esc(r.why_flagged)}</div>` : ""}
+        ${r.tools_mentioned ? `<div><b>Tools in their job posts:</b> ${esc(r.tools_mentioned)}${r.hiring_regions ? ` · <b>Hiring in:</b> ${esc(r.hiring_regions)}` : ""}</div>` : ""}
         <div><b>Job post:</b> ${r.top_job_url ? `<a href="${esc(r.top_job_url)}" target="_blank" rel="noopener">${esc(r.top_job_title)}</a>` : "—"} · newest posting ${esc(r.newest_posting) || "—"}
         ${r.decision_maker_linkedin ? ` · <a href="${esc(r.decision_maker_linkedin)}" target="_blank" rel="noopener">LinkedIn</a>` : ""}</div>
         ${r.email_draft ? `<pre>${esc(r.email_draft)}</pre>` : '<div class="muted">No draft yet (score below threshold or no decision maker).</div>'}
@@ -169,7 +171,7 @@ function render() {
 }
 
 function toCSV(list) {
-  const keys = ["name","score","signal_types","top_job_title","decision_maker_name","decision_maker_title","why_now","first_line","status"];
+  const keys = ["name","score","signal_types","signal_flags","why_flagged","top_job_title","decision_maker_name","decision_maker_title","why_now","first_line","status"];
   const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
   return [keys.join(","), ...list.map(r => keys.map(k => q(r[k])).join(","))].join("\n");
 }

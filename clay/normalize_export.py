@@ -41,6 +41,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("export")
     ap.add_argument("--out", default="data/clay_export.csv")
+    ap.add_argument("--signals", default="data/signals.csv",
+                    help="latest capture; its signal columns are merged in by company_slug")
     args = ap.parse_args()
 
     with open(args.export, newline="", encoding="utf-8-sig") as f:
@@ -57,6 +59,19 @@ def main() -> None:
         if new.get("email_draft") and not new.get("first_line"):
             new["first_line"] = first_line(new["email_draft"])
         out_rows.append(new)
+
+    # Merge the newest signal columns (why_flagged, tools, regions...) so the report and
+    # dashboard show them even if the Clay table was built from an older capture.
+    merge_cols = ["signal_flags", "signal_count", "why_flagged", "tools_mentioned",
+                  "hiring_regions", "gtm_jobs_last_14d", "new_since_last_run"]
+    if Path(args.signals).exists():
+        with open(args.signals, newline="", encoding="utf-8-sig") as f:
+            latest = {r["company_slug"]: r for r in csv.DictReader(f)}
+        for r in out_rows:
+            src = latest.get(r.get("company_slug", ""), {})
+            for col in merge_cols:
+                if not r.get(col) and src.get(col):
+                    r[col] = src[col]
 
     def score(r: dict) -> float:
         try:

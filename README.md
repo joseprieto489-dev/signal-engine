@@ -61,3 +61,15 @@ python report/weekly_report.py --current data/clay_export.csv --previous data/cl
 - Feedback loop: replies and meetings booked feed back into the score weights.
 
 Built with Claude Code and Clay.
+
+## Daily run
+
+```
+python run_daily.py                       # capture signals, rebuild outbox and report
+python run_daily.py --clay-export PATH    # after exporting a fresh Clay table
+```
+
+Signals are documented in [docs/SIGNALS.md](docs/SIGNALS.md): hiring velocity, outbound
+from scratch, outbound motion, outbound tools, regional expansion and new sales leaders,
+each explained per company in the `why_flagged` column. The sending step
+(`outreach/build_outbox.py`) is a dry run: it writes reviewable drafts and never sends.

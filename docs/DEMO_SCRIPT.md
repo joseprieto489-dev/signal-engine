@@ -17,6 +17,10 @@ Corre en vivo: `python signals/capture_signals.py`
 > "This reads public job boards from Greenhouse, Lever and Ashby, keeps only GTM roles from the last 45 days and gives a cheap pre-score by role type and volume. It's standard-library Python, so anyone can run it. I built it with Claude Code: I described the signal, it wrote the fetchers, and I tuned the role patterns."
 Nota: si el internet falla, muestra `data/signals.csv` ya generado.
 
+## 2b. More signals (1 min)
+Abre `docs/SIGNALS.md` o una fila de `data/signals.csv` con su columna `why_flagged`.
+> "Titles alone are a weak signal, so I read the full job descriptions too: hiring velocity, 'founding SDR' language that means outbound is starting from zero, outbound tools they already pay for, and multi-region hiring. Every flag comes with a sentence explaining it, so a client never has to trust a black-box score. Nine accounts show three or more signals at once."
+
 ## 3. Clay table (3 min)
 Abre una fila con score alto y recórrela de izquierda a derecha.
 > "Each row goes: signal, company profile, AI fit score with a reason and a risk, decision maker, why-now, and the draft. Two cost decisions: the AI columns use our own Anthropic key, so they don't spend data credits, and the people search only runs above a score of 60. And every prompt can only use facts from earlier columns, so the copy can't invent claims."

@@ -121,6 +121,24 @@ def build(current: list[dict], previous: list[dict], client: str, author: str) -
         add(f"- {signal}: {count} {'company' if count == 1 else 'companies'}")
     add("")
 
+    flag_counts = Counter(f.strip() for r in current for f in (r.get("signal_flags") or "").split(";") if f.strip())
+    if flag_counts:
+        labels = {
+            "velocity": "Hiring fast (2+ GTM roles in 14 days)",
+            "outbound_from_scratch": "Building outbound from zero (first or founding SDR/AE)",
+            "outbound_motion": "Outbound is core to the new roles",
+            "outbound_tools": "Already pays for outbound tools",
+            "expansion": "Hiring GTM in 2+ regions",
+            "new_sales_leader": "New sales leader coming in",
+        }
+        add("## Buying signals found in job posts")
+        for flag, count in flag_counts.most_common():
+            add(f"- {labels.get(flag, flag)}: {count} {'company' if count == 1 else 'companies'}")
+        multi = sorted((r for r in current if to_int(r.get("signal_count")) >= 3), key=lambda r: -r["final_score_num"])
+        if multi:
+            add(f"- **{len(multi)} accounts show 3+ signals at once**: {', '.join(name(r) for r in multi[:6])}")
+        add("")
+
     add("## Recommendation for next week")
     add(recommendation(hot, with_dm, signal_counts))
     add("")
