@@ -23,7 +23,7 @@ A company that is hiring SDRs, BDRs, RevOps or a GTM Engineer is investing in ou
 |---|---|---|
 | 1. Capture | `signals/capture_signals.py` | Reads public job boards for ~130 mid-size B2B SaaS companies, keeps GTM roles posted in the last 45 days, gives a 0–100 pre-score by role type and hiring volume. |
 | 2. Enrich & score | Clay ([setup guide](clay/CLAY_TABLE_SETUP.md)) | Company profile, AI fit score against IntentSignal's ICP, decision maker, why-now, and an 80-word email that only uses facts from earlier columns. |
-| 3. Prioritize | `dashboard/index.html` | Sortable, filterable view of the accounts with the draft for each one. |
+| 3. Prioritize | `app/` ([details](app/README.md)) | Web app: overview with a fit-versus-timing matrix, ranked pipeline with filters, account view with evidence and the first email, approve or skip, and the client report. |
 | 4. Report | `report/weekly_report.py` | Weekly update for the client's VP of Sales: what came in, top 10, what changed vs last week, recommendation and asks. |
 
 ### Design decisions
@@ -43,9 +43,9 @@ python signals/capture_signals.py            # -> data/signals.csv
 #    Export the table (Tools > Export > Download CSV), then normalize the column names:
 python clay/normalize_export.py ~/Downloads/signals-Default-view-export-*.csv
 
-# 3. Dashboard
-python -m http.server 8000                   # then open http://localhost:8000/dashboard/
-#    (or open dashboard/index.html and use "Load Clay export")
+# 3. Web app
+python app/build_data.py                     # public snapshot -> app/data.js
+python -m http.server 8000                   # then open http://localhost:8000/app/
 
 # 4. Weekly client report
 python report/weekly_report.py --current data/clay_export.csv
