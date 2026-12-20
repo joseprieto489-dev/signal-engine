@@ -366,3 +366,8 @@ button, input, select { font: inherit; color: inherit; }
 .math b { color: var(--gold); font-weight: 600; }
 #example b { color: var(--gold); }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
+.xdlg { width: min(720px, calc(100vw - 32px)); background: var(--bg2); color: var(--ink); border: 1px solid var(--line); border-radius: var(--r); padding: 24px; }
+.xdlg::backdrop { background: rgba(4, 10, 8, .7); }
+.xdlg h3 { margin: 0 0 8px; font-family: var(--serif); font-size: 26px; font-weight: 500; color: var(--gold2); }
+.xdlg textarea { width: 100%; height: 220px; margin: 14px 0; padding: 12px; box-sizing: border-box; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; font: 12px/1.5 ui-monospace, Consolas, monospace; white-space: pre; }
+.xdlg .dec { display: flex; gap: 10px; flex-wrap: wrap; }

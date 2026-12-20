@@ -173,6 +173,12 @@
 
 <div class="scrim" id="scrim" hidden></div>
 <aside class="drawer" id="drawer" aria-label="Account detail" hidden tabindex="-1"></aside>
+<dialog class="xdlg" id="xdlg" aria-labelledby="xdlg-h">
+  <h3 id="xdlg-h">Export approved</h3>
+  <p class="sub">This preview can't download files, so the rows are below. Press <b>Copy</b>, open Excel or Google Sheets, click cell A1 and paste (Ctrl+V).</p>
+  <textarea id="xdlg-t" readonly spellcheck="false" aria-label="Approved accounts as tab-separated text"></textarea>
+  <div class="dec"><button class="btn gold" id="xdlg-copy" type="button">Copy</button><button class="btn ghost" id="xdlg-close" type="button">Close</button></div>
+</dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <footer class="band foot">

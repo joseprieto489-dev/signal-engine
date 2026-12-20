@@ -203,13 +203,24 @@
           c.linkedin || "", first.subject, first.body]);
       }
     }
+    const label = `${rows.length} row${rows.length === 1 ? "" : "s"}`;
+    // Embedded previews (like a Claude artifact) block downloads: show the rows to copy instead.
+    if (window.self !== window.top) {
+      const tcell = (v) => { const t = String(v ?? ""); return /[\t\n"]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+      $("xdlg-t").value = [cols, ...rows].map((r) => r.map(tcell).join("\t")).join("\n");
+      $("xdlg-h").textContent = `Export approved: ${label}`;
+      $("xdlg-copy").textContent = "Copy";
+      $("xdlg").showModal();
+      $("xdlg-t").select();
+      return;
+    }
     const cell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
     const csv = "\ufeff" + [cols, ...rows].map((r) => r.map(cell).join(",")).join("\r\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     const link = Object.assign(document.createElement("a"), { href: url, download: `approved_accounts_${new Date().toISOString().slice(0, 10)}.csv` });
     document.body.append(link); link.click(); link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    toast(`${rows.length} row${rows.length === 1 ? "" : "s"} exported`);
+    toast(`${label} exported`);
   }
 
   function renderPipeline() {
@@ -537,6 +548,14 @@
   /* ---------- Events ---------- */
   $("q").addEventListener("input", (e) => { filt.q = e.target.value; renderPipeline(); });
   $("export").addEventListener("click", exportApproved);
+  $("xdlg-close").addEventListener("click", () => $("xdlg").close());
+  $("xdlg-copy").addEventListener("click", async () => {
+    const t = $("xdlg-t");
+    t.select();
+    let ok = false;
+    try { await navigator.clipboard.writeText(t.value); ok = true; } catch { try { ok = document.execCommand("copy"); } catch {} }
+    $("xdlg-copy").textContent = ok ? "Copied ✓ Paste in Excel, cell A1" : "Text selected: press Ctrl+C";
+  });
   $("sort").addEventListener("change", (e) => { filt.sort = e.target.value; renderPipeline(); });
   $("tiers").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
