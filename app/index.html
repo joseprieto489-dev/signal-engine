@@ -23,8 +23,8 @@
     <a href="#report" data-v="report">Client report</a>
     <a href="#method" data-v="method">Method</a>
   </nav>
-  <label class="btn ghost" for="file" title="Read your full Clay export in this browser to see decision-maker names">Load Clay export</label>
-  <input type="file" id="file" accept=".csv,text/csv" hidden>
+  <label class="btn ghost" for="file" title="Read your Clay export and contacts CSV in this browser to see names, emails and phones">Load private data</label>
+  <input type="file" id="file" accept=".csv,text/csv" multiple hidden>
 </header>
 
 <div class="banner" id="banner" hidden></div>
@@ -180,6 +180,7 @@
 </footer>
 
 <script src="data.js"></script>
+<script src="sequences.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

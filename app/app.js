@@ -187,12 +187,14 @@
       const rank = accounts.indexOf(a) + 1;
       const d = daysAgo(a.newest);
       const status = st[a.slug];
+      const cm = S.committee(a, a.people || []);
+      const found = cm.filter((c) => c.found).length;
       const flags = a.flags.map((f) => `<span class="tag g">${esc(FLAGS[f]?.label || f)}</span>`).join("");
       return `<li class="row" tabindex="0" data-s="${esc(a.slug)}">
         <span class="rk">${rank}</span>${mono(a)}
         <div class="nm"><b>${esc(a.name)}${status ? `<span class="pill ${status}">${status === "approved" ? "Approved" : "Skipped"}</span>` : ""}</b><small>${esc(a.domain)} · ${esc(a.topJob)}</small>${flags ? `<div class="tags">${flags}</div>` : ""}</div>
         <div class="hz">${a.gtmOpen} open GTM roles${a.gtm14d ? `, ${a.gtm14d} new` : ""}<small>${d !== null ? `Newest post ${d === 0 ? "today" : d === 1 ? "yesterday" : d + " days ago"}` : ""}${a.regions.length ? ` · ${esc(a.regions.join(", "))}` : ""}</small></div>
-        <div class="dm">${a.hasDm ? esc(a.dmName || a.dmTitle) : "No contact yet"}<small>${a.hasDm ? (a.dmName ? esc(a.dmTitle) : "Decision maker found") : a.score >= 60 ? "Queued for people search" : "Below the 60 search threshold"}</small></div>
+        <div class="dm">${found ? `${found} of 3 contacts found` : "No contacts yet"}<small>${found ? esc(cm.filter((c) => c.found).map((c) => c.name || c.title).join(" · ")) : a.score >= 60 ? "Queued for people search" : "Below the 60 search threshold"}</small></div>
         ${ring(a.score)}
       </li>`;
     }).join("");
@@ -200,16 +202,55 @@
 
   /* ---------- Account drawer ---------- */
   let current = null;
+  let cIdx = 0, sIdx = 0, keepTabs = false;
+  const S = window.SEQUENCES;
+  const CH = { Email: "e", Call: "c", LinkedIn: "l" };
+
+  function renderCommittee(a) {
+    const cm = S.committee(a, a.people || []);
+    const c = cm[cIdx] || cm[0];
+    const P = S.PERSONAS[c.persona];
+    const seq = S.sequence(a, c);
+    const step = seq[sIdx];
+    const missing = c.found ? (privateView ? "Not found yet" : "Hidden in the public demo") : "Not found yet";
+    const chan = (label, v, href, note) => `<dt>${label}</dt><dd>${v ? (href ? `<a href="${href}" target="_blank" rel="noopener">${esc(v)}</a>` : esc(v)) + (note ? ` <span class="sub">· ${esc(note)}</span>` : "") : `<span class="sub">${missing}</span>`}</dd>`;
+    const badge = c.found ? (c.name ? (c.source ? "Public source" : "From Clay") : "Role found by Clay") : c.seatOpen ? "Seat open: hiring now" : "Role to find";
+    $("cm").innerHTML = `
+      <div class="ctabs" role="tablist">${cm.map((x, i) => `<button role="tab" data-c="${i}" aria-selected="${i === cIdx}"><small>Contact ${i + 1} · ${esc(S.PERSONAS[x.persona].label)}</small><b>${esc(x.name || x.title)}</b></button>`).join("")}</div>
+      <div class="ccard">
+        <div class="ctop"><div><b>${esc(c.name || c.title)}</b><small>${c.name ? esc(c.title) : c.found ? "Name kept out of the public demo" : c.seatOpen ? `They are hiring this role (${esc(c.seatOpen)}), so start with the revenue leader.` : "Target role for this account"}</small></div><span class="badge ${c.found ? "ok" : c.seatOpen ? "warn" : ""}">${badge}</span></div>
+        <dl class="kv">${chan("Work email", c.email, null, c.emailStatus)}${chan("Phone", c.phone)}${chan("LinkedIn", c.linkedin ? "Profile" : "", safeUrl(c.linkedin))}${c.source ? `<dt>Role evidence</dt><dd><a href="${safeUrl(c.source)}" target="_blank" rel="noopener">${esc(c.sourceNote || "Source")}</a></dd>` : ""}</dl>
+        <a class="link sm" href="${esc(S.linkedinSearch(a, c.persona))}" target="_blank" rel="noopener">Search this role on LinkedIn ↗</a>
+      </div>
+      <div class="trio">
+        <div><small>Persona</small><p>${esc(P.label)}: ${esc(P.angle)}.</p></div>
+        <div><small>Context</small><p>${esc(a.gtmOpen)} GTM roles open${a.gtm14d ? `, ${a.gtm14d} in the last 14 days` : ""}. ${esc(a.flags.map((f) => FLAGS[f]?.label).filter(Boolean).join(", "))}</p></div>
+        <div><small>Account</small><p>${esc(a.name)} · score ${a.score}${a.regions.length ? ` · ${esc(a.regions.join(", "))}` : ""}</p></div>
+      </div>
+      <p class="impact"><b>Potential impact:</b> ${esc(P.impact)}.</p>
+      <h4>Outreach sequence</h4>
+      <p class="sub">3 emails, 3 LinkedIn messages and 2 calls over 22 days. Email and a call first to confirm the owner, then LinkedIn and email alternate.</p>
+      <ol class="cad">${seq.map((x, i) => `<li><button data-step="${i}" aria-pressed="${i === sIdx}"><span class="ch ${CH[x.channel]}">${i + 1}</span><span><small>Day ${x.day}</small><b>${x.channel}</b></span></button></li>`).join("")}</ol>
+      <div class="mail"><div class="subj">Step ${sIdx + 1} · Day ${step.day} · ${step.channel}<b>${esc(step.subject)}</b></div><pre>${esc(step.body)}</pre></div>
+      <div class="dec">
+        <button class="btn ghost" id="copy-step">Copy step</button>
+        <button class="btn ghost" id="copy-seq">Copy whole sequence</button>
+        <p class="sub">Pause on reply, opt-out, bounce or an open task. Every line uses only facts from the job posts and Clay.</p>
+      </div>`;
+    $("copy-step").onclick = () => copy(`${step.subject}\n\n${step.body}`, "Step copied");
+    $("copy-seq").onclick = () => copy(seq.map((x, i) => `Step ${i + 1} · Day ${x.day} · ${x.channel}\n${x.subject}\n\n${x.body}`).join("\n\n---\n\n"), "Sequence copied");
+    $("cm").querySelectorAll("[data-c]").forEach((b) => (b.onclick = () => { cIdx = +b.dataset.c; sIdx = 0; renderCommittee(a); }));
+    $("cm").querySelectorAll("[data-step]").forEach((b) => (b.onclick = () => { sIdx = +b.dataset.step; renderCommittee(a); }));
+  }
 
   function openAccount(slug) {
     const a = accounts.find((x) => x.slug === slug);
     if (!a) return closeDrawer();
+    const same = current === a;
     current = a;
     const list = visible.length ? visible : accounts;
     const i = list.indexOf(a);
     const st = store.get()[a.slug];
-    const subject = `Pipeline while ${a.domain} hires ${a.gtmOpen} GTM roles`;
-    const email = a.dmName ? a.email.replace(/^Hi there,/, `Hi ${a.dmName.split(" ")[0]},`) : a.email;
     const d = daysAgo(a.newest);
     const dr = $("drawer");
     dr.innerHTML = `
@@ -240,20 +281,12 @@
         </dl>
         ${a.titles.length > 1 ? `<ul class="titles">${a.titles.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
       </section>
-      <section class="ds"><h3>Decision maker</h3>
-        <div class="person"><div class="mono" aria-hidden="true">${a.hasDm ? esc((a.dmName || a.dmTitle)[0]) : "?"}</div><div>
-          ${a.hasDm
-            ? `<p>${a.dmName ? `<b>${esc(a.dmName)}</b> · ` : ""}${esc(a.dmTitle)}</p><small>${a.dmName ? (safeUrl(a.dmLinkedin) ? `<a href="${safeUrl(a.dmLinkedin)}" target="_blank" rel="noopener">LinkedIn profile</a> · from your Clay export` : "From your Clay export") : "Found by Clay people search. The name is kept out of the public demo; load the Clay export to see it."}</small>`
-            : `<p>No contact yet</p><small>${a.score >= 60 ? "Hot account: next in line for a Clay people search." : "Clay only spends people-search credits on accounts scoring 60 or more."}</small>`}
-        </div></div>
-      </section>
-      <section class="ds"><h3>First email, ready for review</h3>
-        <div class="mail"><div class="subj">Subject: <b>${esc(subject)}</b></div><pre>${esc(email)}</pre></div>
+      <section class="ds"><h3>Buying committee and sequence</h3><div id="cm"></div></section>
+      <section class="ds"><h3>Review</h3>
         <div class="dec">
-          <button class="btn ${st === "approved" ? "gold" : "ghost"}" id="approve">${st === "approved" ? "Approved" : "Approve"}</button>
-          <button class="btn ghost ${st === "skipped" ? "on" : ""}" id="skip">${st === "skipped" ? "Skipped" : "Skip"}</button>
-          <button class="btn ghost" id="copy-mail">Copy email</button>
-          <p class="sub">Dry run: approving only marks the draft in this browser. Nothing is sent from Signal Engine.</p>
+          <button class="btn ${st === "approved" ? "gold" : "ghost"}" id="approve">${st === "approved" ? "Sequence approved" : "Approve sequence"}</button>
+          <button class="btn ghost ${st === "skipped" ? "on" : ""}" id="skip">${st === "skipped" ? "Skipped" : "Skip account"}</button>
+          <p class="sub">Dry run: approving only marks the account in this browser. Nothing is sent from Signal Engine.</p>
         </div>
       </section>`;
     dr.hidden = false;
@@ -266,10 +299,13 @@
     $("prev").onclick = () => go(i - 1);
     $("next").onclick = () => go(i + 1);
     $("close").onclick = () => (location.hash = "pipeline");
-    $("copy-mail").onclick = () => copy(`Subject: ${subject}\n\n${email}`, "Email copied");
+    if (!(same && keepTabs)) { cIdx = 0; sIdx = 0; }
+    renderCommittee(a);
     const decide = (v) => {
       store.set(a.slug, store.get()[a.slug] === v ? null : v);
+      keepTabs = true;
       openAccount(a.slug);
+      keepTabs = false;
       renderPipeline();
       toast(store.get()[a.slug] ? `${a.name} marked ${v}` : `${a.name} back to review`);
     };
@@ -380,7 +416,40 @@
     return out.map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ""])));
   }
 
+  const pick = (r, keys) => { for (const k of keys) if (r[k]) return String(r[k]).trim(); return ""; };
+  function loadContacts(rows) {
+    const byKey = {};
+    accounts.forEach((a) => { byKey[a.slug] = a; byKey[a.domain] = a; });
+    const people = {};
+    rows.forEach((r) => {
+      const key = pick(r, ["company_slug", "Company Domain", "company_domain", "Domain", "domain", "Company Website"]).replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, "");
+      const a = byKey[key];
+      const name = pick(r, ["name", "Full Name", "full_name", "Name"]);
+      if (!a || !name) return;
+      (people[a.slug] ||= []).push({
+        name, title: pick(r, ["title", "Job Title", "Title", "job_title"]),
+        email: pick(r, ["email", "Work Email", "Email"]), emailStatus: pick(r, ["email_status", "Email Status"]),
+        phone: pick(r, ["phone", "Mobile Phone", "Phone Number", "Phone"]),
+        linkedin: pick(r, ["linkedin", "LinkedIn Profile", "Linkedin Url", "LinkedIn URL"]),
+        source: pick(r, ["source_url"]), sourceNote: pick(r, ["source_note"]),
+      });
+    });
+    const n = Object.values(people).reduce((t, p) => t + p.length, 0);
+    if (!n) return 0;
+    accounts = accounts.map((a) => (people[a.slug] ? { ...a, people: people[a.slug], hasDm: true } : a));
+    return n;
+  }
+
   function loadExport(rows) {
+    if (rows[0] && !("final_score" in rows[0])) {
+      const n = loadContacts(rows);
+      if (!n) return toast("No contacts matched these companies");
+      privateView = true;
+      $("banner").hidden = false;
+      $("banner").textContent = `Private view: ${n} contacts loaded from your file. It was read in this browser only and was not uploaded.`;
+      route();
+      return toast(`${n} contacts loaded`);
+    }
     // Match rows to the public snapshot by company slug and add the private fields.
     const bySlug = Object.fromEntries(rows.map((r) => [r.company_slug, r]));
     let matched = 0;
@@ -463,8 +532,9 @@
     $("print-report").addEventListener("click", () => window.print());
   }
   $("file").addEventListener("change", async (e) => {
-    const f = e.target.files[0]; if (!f) return;
-    try { loadExport(parseCSV(await f.text())); } catch { toast("Could not read that CSV"); }
+    for (const f of e.target.files) {
+      try { loadExport(parseCSV(await f.text())); } catch { toast("Could not read " + f.name); }
+    }
     e.target.value = "";
   });
   addEventListener("hashchange", route);

@@ -21,10 +21,24 @@ python -m http.server 8000        # then open http://localhost:8000/app/
 
 Opening `app/index.html` directly also works.
 
+## Buying committee and sequences
+
+`sequences.js` picks three roles per account from what the company is hiring: the revenue leader,
+the sales development leader, and a third role (demand gen, RevOps or an executive). If the company is
+hiring the SDR manager itself, the app marks that seat as open and routes to the revenue leader.
+Each contact gets an 8-step cadence over 22 days (3 emails, 3 LinkedIn messages, 2 calls), written
+only from facts in the job posts and Clay columns.
+
+Contacts with names, emails and phones live in `data/contacts.csv` (git-ignored). Columns are in
+`data/contacts_template.csv`: `company_slug, name, title, email, email_status, phone, linkedin,
+source_url, source_note`. A Clay People table export also works (Full Name, Job Title, Work Email,
+Mobile Phone, LinkedIn Profile, Company Domain). Load it with **Load private data**; you can select
+the Clay export and the contacts file together.
+
 ## Privacy
 
 The Clay export has real people in it, so it stays out of git. `data.js` keeps company-level data,
-the decision maker's title and the draft with the name removed. In the app, **Load Clay export**
+the decision maker's title and the draft with the name removed. In the app, **Load private data**
 reads `data/clay_export.csv` in your own browser to show names and LinkedIn links during a live demo.
 Nothing is uploaded. Approve and Skip are saved in the browser only; nothing is ever sent.
 

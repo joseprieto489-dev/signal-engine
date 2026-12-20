@@ -6,3 +6,5 @@ data/clay_raw_export*.csv
 outreach/out/
 outreach/contacted.csv
 EMPIEZA_AQUI.md
+data/contacts*.csv
+!data/contacts_template.csv
