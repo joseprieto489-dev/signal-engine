@@ -20,8 +20,8 @@ no new sources, and nothing is sent.
 ### 1. Signal freshness and Priority now
 `freshness = 0.5 ^ (days since the newest GTM post ÷ 30)`, and
 `priority now = 0.6 × fit + 0.4 × timing × freshness`. The Clay score stays as captured; the app
-shows both. Example: Lemlist scores 83, but its newest GTM post was 33 days old at capture, so
-priority now is 62 and it moves from Priority to Tier 2. Pipeline → Sort → "Priority now".
+shows both. Example (capture of Dec 20): Clay scored Lemlist 83 on Dec 16; its newest GTM post is
+now 37 days old, so priority now is 53 and it moves to the Tier 3 watch list. Pipeline → Sort → "Priority now".
 
 > **Say it:** "Signals decay. I halve the timing score every 30 days since the newest job post, so an old post stops looking urgent."
 
@@ -65,6 +65,22 @@ New sections: signal freshness (which hot accounts are going stale), data qualit
 and priority now side by side.
 
 > **Say it:** "The weekly report tells the client what's fresh, what's safe to send and what's working, not just a list of names."
+
+### 7. Daily refresh without Clay credits
+`clay/normalize_export.py` now overwrites the signal columns (posts, dates, flags, pre-score) with the
+latest capture and recomputes `final_score = 0.6 × fit + 0.4 × pre_score`. Clay's AI columns (fit,
+why now, email) are kept and dated (`why_now_date`), and Clay's original score is kept as
+`clay_final_score`. A company with no open GTM roles in the latest capture is marked
+`in_latest_capture = no`, and the app treats its signal as ended. One command: `python run_daily.py`.
+
+> **Say it:** "Clay enriches each account once; the timing refreshes every day from the job boards for free, so the list is never stale."
+
+### 8. Tests on every change
+`tests/test_pipeline.py` checks the refresh, the decay math and, most important, that the public
+`app/data.js` never contains a person's name, LinkedIn or personal email. `tests/smoke.js` opens every
+view in a real browser and fails on any JavaScript error. GitHub Actions runs both on every push.
+
+> **Say it:** "Every push is tested, including a privacy test that fails the build if a person's data ever reaches the public site."
 
 ## What this does not do (yet)
 - Freshness uses the newest post per account. Per-post dates would make it sharper; the capture script has them.

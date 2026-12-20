@@ -382,7 +382,11 @@ button, input, select { font: inherit; color: inherit; }
 .chh { background: rgba(233, 223, 199, .05); font-size: 12.5px; color: var(--gold2); letter-spacing: .02em; }
 .chr { border-top: 1px solid var(--line); font-size: 14px; line-height: 1.45; }
 .chr small { display: block; color: var(--gold2); font-size: 12px; margin-bottom: 2px; }
-@media (max-width: 560px) { .chh { display: none; } .chr { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+@media (max-width: 560px) {
+  .chh { display: none; }
+  .chr { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .chr p::before { content: attr(data-l); display: block; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--mute); }
+}
 .fresh-note { margin-top: 12px; font-size: 14px; }
 .conf { font: 500 13px/1 var(--sans); padding: 4px 10px; border-radius: 999px; margin-left: 8px; vertical-align: 4px; background: rgba(233, 223, 199, .08); color: var(--mute); }
 .conf.high { background: rgba(120, 190, 150, .16); color: #a9e2bf; }

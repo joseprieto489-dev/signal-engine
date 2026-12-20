@@ -44,10 +44,11 @@
   const enrich = (a) => {
     const d = daysAgo(a.newest);
     const age = d === null ? 60 : Math.max(0, d);
-    const fresh = Math.pow(0.5, age / HALF_LIFE);
+    // Not in the latest capture = no open GTM roles any more: the hiring signal has ended.
+    const fresh = a.inLatest === false ? 0 : Math.pow(0.5, age / HALF_LIFE);
     return { ...a, age, fresh, now: Math.round(0.6 * a.fit + 0.4 * a.signal * fresh) };
   };
-  const freshLabel = (a) => (a.age <= 14 ? ["Fresh", "ok"] : a.age <= HALF_LIFE ? ["Cooling", "warn"] : ["Stale", "stale"]);
+  const freshLabel = (a) => (a.inLatest === false ? ["Ended", "stale"] : a.age <= 14 ? ["Fresh", "ok"] : a.age <= HALF_LIFE ? ["Cooling", "warn"] : ["Stale", "stale"]);
 
   // Tiers decide effort, not just order (tiered outbound: research depth, threads, cadence, reply SLA).
   const PLAYS = {
@@ -72,7 +73,7 @@
       const ev = a.evidence.find((e, i) => !used.has(i) && NARR[f].re.test(e) && used.add(i));
       return { label: FLAGS[f]?.label || f, saw: ev ? ev[0].toUpperCase() + ev.slice(1) : FLAGS[f]?.desc.split(".")[0], ...NARR[f] };
     });
-    if (!rows.length && a.gtmOpen) rows.push({
+    if (!rows.length && a.gtmOpen && a.inLatest !== false) rows.push({
       label: "Hiring GTM roles", saw: `${a.gtmOpen} GTM role${a.gtmOpen === 1 ? "" : "s"} open (${a.roles.join(", ")})`,
       means: "They are adding sales capacity, so pipeline has to grow with it.", angle: "Offer meetings while the new roles are filled.",
     });
@@ -93,12 +94,12 @@
     const best = Math.max(0, ...found.map(emailPts));
     const parts = [
       ["Evidence", Math.round((Math.min(a.evidence.length, 3) / 3) * 25), `${a.evidence.length} signal${a.evidence.length === 1 ? "" : "s"} with a job-post source`],
-      ["Freshness", Math.round(25 * a.fresh), `newest GTM post ${a.age} day${a.age === 1 ? "" : "s"} old`],
+      ["Freshness", Math.round(25 * a.fresh), a.inLatest === false ? "no open GTM roles in the latest capture" : `newest GTM post ${a.age} day${a.age === 1 ? "" : "s"} old`],
       ["Contacts", Math.round((found.length / 3) * 25), `${found.length} of 3 buying-committee seats found`],
       ["Email", best || (a.inbox?.email ? 4 : 0), best === 25 ? "verified work email" : best === 14 ? "catch-all domain, risky" : best ? "pattern guess, not verified" : a.inbox?.email ? "company inbox only" : "no email yet"],
     ];
     const total = parts.reduce((t, p) => t + p[1], 0);
-    const gate = best === 25 ? (a.age <= HALF_LIFE ? ["Ready to send", "ok"] : ["Re-check the signal first", "warn"])
+    const gate = best === 25 ? (a.age <= HALF_LIFE && a.inLatest !== false ? ["Ready to send", "ok"] : ["Re-check the signal first", "warn"])
       : found.some((c) => c.email) ? ["Verify emails first", "warn"]
       : found.length ? ["Find work emails first", "warn"] : ["Find contacts first", ""];
     return { total, parts, level: total >= 75 ? "High" : total >= 50 ? "Medium" : "Low", gate };
@@ -163,11 +164,12 @@
   /* ---------- Overview ---------- */
   function renderOverview() {
     const s = stats();
-    const top = accounts[0];
+    const byNow = [...accounts].sort((a, b) => b.now - a.now || b.score - a.score);
+    const top = byNow[0];
     $("h-kicker").textContent = `Week of ${fmtDate(DATA.capturedAt)} · ${s.total} B2B SaaS companies hiring GTM roles`;
     $("h-title").textContent = `${s.hot.length} companies need outbound pipeline before their new reps ramp.`;
     $("h-lede").textContent = top
-      ? `${top.name} leads with a score of ${top.score}: ${top.whyNow} Every account is ranked on ICP fit and hiring timing, with the evidence and a first draft ready for review.`
+      ? `${top.name} leads with a priority-now score of ${top.now}: ${top.whyNow} Every account is ranked on ICP fit and hiring timing, with the evidence and a first draft ready for review.`
       : "";
     $("figs").innerHTML = [
       ["Companies scanned", s.total],
@@ -176,8 +178,8 @@
       ["Hiring fast this fortnight", s.fast],
     ].map(([t, n, c]) => `<div><dt>${t}</dt><dd class="${c || ""}">${n}</dd></div>`).join("");
 
-    $("first").innerHTML = accounts.slice(0, 5).map((a, i) =>
-      `<li><a href="#account-${esc(a.slug)}"><span class="n">${i + 1}</span><b>${esc(a.name)}</b><span class="sc">${a.score}</span><p>${esc(a.whyNow)}</p>${foundOf(a).some((c) => c.name) ? `<p class="who">${esc(foundOf(a).filter((c) => c.name).map((c) => `${c.name}, ${c.title}`).join(" · "))}</p>` : ""}</a></li>`
+    $("first").innerHTML = byNow.slice(0, 5).map((a, i) =>
+      `<li><a href="#account-${esc(a.slug)}"><span class="n">${i + 1}</span><b>${esc(a.name)}</b><span class="sc">${a.now}</span><p>${esc(a.whyNow)}</p>${foundOf(a).some((c) => c.name) ? `<p class="who">${esc(foundOf(a).filter((c) => c.name).map((c) => `${c.name}, ${c.title}`).join(" · "))}</p>` : ""}</a></li>`
     ).join("");
 
     $("n-all").textContent = s.total;
@@ -312,7 +314,7 @@
       return `<li class="row" tabindex="0" data-s="${esc(a.slug)}">
         <span class="rk">${rank}</span>${mono(a)}
         <div class="nm"><b>${esc(a.name)}${status ? `<span class="pill ${status}">${status === "approved" ? "Approved" : "Skipped"}</span>` : ""}</b><small>${esc(a.domain)} · ${esc(a.topJob)}</small>${flags ? `<div class="tags">${flags}</div>` : ""}</div>
-        <div class="hz">${a.gtmOpen} open GTM roles${a.gtm14d ? `, ${a.gtm14d} new` : ""}<small><span class="fr ${freshLabel(a)[1]}">${freshLabel(a)[0]}</span> ${d !== null ? `newest post ${d === 0 ? "today" : d === 1 ? "yesterday" : d + " days ago"}` : ""} · now ${a.now}</small></div>
+        <div class="hz">${a.gtmOpen} open GTM roles${a.gtm14d ? `, ${a.gtm14d} new` : ""}<small><span class="fr ${freshLabel(a)[1]}">${freshLabel(a)[0]}</span> ${a.inLatest === false ? "no open GTM roles now" : d !== null ? `newest post ${d === 0 ? "today" : d === 1 ? "yesterday" : d + " days ago"}` : ""} · now ${a.now}</small></div>
         <div class="dm">${found ? `${found} of 3 contacts` : "No contacts yet"}${found ? cm.filter((c) => c.found).map((c) => `<small>${c.name ? `<b>${esc(c.name)}</b> · ` : ""}${esc(c.title)}</small>`).join("") : `<small>${a.inbox?.email ? `Company inbox: ${esc(a.inbox.email)}` : a.score >= 60 ? "Queued for people search" : "Below the 60 search threshold"}</small>`}</div>
         ${ring(a.score)}
       </li>`;
@@ -402,14 +404,15 @@
         <div class="parts">
           ${bar("ICP fit", "Clay AI score, weighted 60%", a.fit, 100)}
           ${bar("Timing", "Hiring signals, weighted 40%", a.signal, 100)}
-          ${bar("Freshness", `Half-life ${HALF_LIFE} days · newest post ${a.age} days old`, Math.round(a.fresh * 100), 100)}
-          <p class="math">Clay score: 0.6 × ${a.fit} fit + 0.4 × ${a.signal} timing = <b>${a.score}</b></p>
+          ${bar("Freshness", a.inLatest === false ? "Signal ended: no open GTM roles in the latest capture" : `Half-life ${HALF_LIFE} days · newest post ${a.age} days old`, Math.round(a.fresh * 100), 100)}
+          <p class="math">Score: 0.6 × ${a.fit} fit + 0.4 × ${a.signal} timing = <b>${a.score}</b></p>
           <p class="math">Priority now: 0.6 × ${a.fit} + 0.4 × ${a.signal} × ${a.fresh.toFixed(2)} freshness = <b>${a.now}</b> · ${PLAYS[tierNum(a)].name}</p>
+          ${a.clayScore && a.clayScore !== a.score ? `<p class="math">Clay scored it ${a.clayScore} at enrichment${a.whyNowDate ? ` on ${fmtDate(a.whyNowDate)}` : ""}; timing was refreshed from the job boards on ${fmtDate(DATA.capturedAt)}.</p>` : ""}
         </div>
       </section>
-      <section class="ds"><h3>Why now</h3><p class="quote">${esc(a.whyNow)}</p>${a.reason ? `<p class="sub" style="margin-top:12px;font-size:15px">${esc(a.reason)}</p>` : ""}
-        ${chain.length ? `<div class="chain"><div class="chh"><span>What we saw</span><span>What it means</span><span>What we say</span></div>${chain.map((r) => `<div class="chr"><p><small>${esc(r.label)}</small>${esc(r.saw)}</p><p>${esc(r.means)}</p><p>${esc(r.angle)}</p></div>`).join("")}</div>` : ""}
-        <p class="sub fresh-note"><span class="fr ${fl[1]}">${fl[0]}</span> ${chain.length} independent signal${chain.length === 1 ? "" : "s"} (${chain.length >= 3 ? "strong stack" : chain.length === 2 ? "moderate stack" : "single signal: weakest case"}). ${d !== null ? `The newest GTM post is from ${fmtDate(a.newest)}; this why-now holds until about ${addDays(a.newest, HALF_LIFE)}, then re-check the board before any message.` : ""}</p>
+      <section class="ds"><h3>Why now</h3><p class="quote">${esc(a.whyNow)}</p>${a.whyNowDate && a.whyNowDate !== DATA.capturedAt ? `<p class="sub" style="margin-top:8px;font-size:13px">Clay AI note from ${fmtDate(a.whyNowDate)}. The chain below uses the job posts as of ${fmtDate(DATA.capturedAt)}.</p>` : ""}${a.reason ? `<p class="sub" style="margin-top:12px;font-size:15px">${esc(a.reason)}</p>` : ""}
+        ${chain.length ? `<div class="chain"><div class="chh"><span>What we saw</span><span>What it means</span><span>What we say</span></div>${chain.map((r) => `<div class="chr"><p data-l="What we saw"><small>${esc(r.label)}</small>${esc(r.saw)}</p><p data-l="What it means">${esc(r.means)}</p><p data-l="What we say">${esc(r.angle)}</p></div>`).join("")}</div>` : ""}
+        <p class="sub fresh-note"><span class="fr ${fl[1]}">${fl[0]}</span> ${chain.length} independent signal${chain.length === 1 ? "" : "s"} (${chain.length >= 3 ? "strong stack" : chain.length === 2 ? "moderate stack" : "single signal: weakest case"}). ${a.inLatest === false ? "The latest capture found no open GTM roles, so the hiring signal has ended: timing counts as zero until a new post appears." : d !== null ? `The newest GTM post is from ${fmtDate(a.newest)}; this why-now holds until about ${addDays(a.newest, HALF_LIFE)}, then re-check the board before any message.` : ""}</p>
       </section>
       <section class="ds"><h3>Data confidence <span class="conf ${q.level.toLowerCase()}">${q.total} · ${q.level}</span></h3>
         <div class="parts">${q.parts.map(([l, n, note]) => bar(l, note, n, 25)).join("")}</div>

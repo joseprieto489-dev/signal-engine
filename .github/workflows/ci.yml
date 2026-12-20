@@ -1,0 +1,25 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Python checks (pipeline, privacy of the public data)
+        run: python -m unittest discover -s tests -v
+      - name: JavaScript syntax
+        run: for f in app/*.js tests/*.js; do node --check "$f"; done
+      - name: Install Playwright
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Browser smoke test
+        run: node tests/smoke.js

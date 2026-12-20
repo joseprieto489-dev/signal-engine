@@ -78,6 +78,10 @@ def build(rows: list[dict]) -> list[dict]:
             "hasDm": bool(person.strip()),
             "email": scrub(r.get("email_draft", "").strip(), person),
             "isNew": (r.get("new_since_last_run") or "").lower() in {"yes", "true", "1", "new"},
+            # Set by clay/normalize_export.py when a newer capture refreshed the signal columns.
+            "clayScore": num(r.get("clay_final_score")) or None,
+            "whyNowDate": r.get("why_now_date", ""),
+            "inLatest": (r.get("in_latest_capture") or "yes").lower() != "no",
         })
     return sorted(out, key=lambda a: -a["score"])
 

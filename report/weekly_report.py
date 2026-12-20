@@ -28,6 +28,7 @@ COLUMN_ALIASES = {
 }
 
 HOT_THRESHOLD = 60
+HALF_LIFE_DAYS = 30  # timing keeps half its weight 30 days after the newest GTM post (same as the web app)
 
 
 def load(path: str | None) -> list[dict]:
@@ -43,7 +44,22 @@ def load(path: str | None) -> list[dict]:
                         row[canonical] = row[alias]
                         break
         row["final_score_num"] = to_int(row.get("final_score")) or to_int(row.get("pre_score"))
+        row["age_days"], row["freshness"] = freshness(row)
+        fit = to_int(row.get("fit_score"))
+        row["priority_now"] = (round(0.6 * fit + 0.4 * to_int(row.get("pre_score")) * row["freshness"])
+                               if fit else row["final_score_num"])
     return rows
+
+
+def freshness(row: dict) -> tuple[int | None, float]:
+    """Days since the newest GTM post (at capture) and the decay factor 0.5 ** (age / 30)."""
+    if (row.get("in_latest_capture") or "").lower() == "no":
+        return None, 0.0
+    try:
+        age = (date.fromisoformat(row["captured_at"][:10]) - date.fromisoformat(row["newest_posting"][:10])).days
+    except (KeyError, ValueError):
+        return None, 1.0
+    return max(age, 0), 0.5 ** (max(age, 0) / HALF_LIFE_DAYS)
 
 
 def to_int(value: object) -> int:
@@ -105,15 +121,28 @@ def build(current: list[dict], previous: list[dict], client: str, author: str) -
     add("")
 
     add("## Top 10 accounts")
-    add("| # | Account | Score | Signal | Decision maker | Why now |")
-    add("|---|---|---|---|---|---|")
+    add("| # | Account | Score | Now | Signal | Decision maker | Why now |")
+    add("|---|---|---|---|---|---|---|")
     for i, r in enumerate(hot[:10], 1):
         dm = r.get("decision_maker_name") or "—"
         if r.get("decision_maker_title"):
             dm += f" ({r['decision_maker_title']})"
         signal = r.get("top_job_title") or r.get("signal_types") or ""
         why = (r.get("why_now") or r.get("reason") or "").replace("|", "/")
-        add(f"| {i} | {name(r)} | {r['final_score_num']} | {signal} | {dm} | {why} |")
+        add(f"| {i} | {name(r)} | {r['final_score_num']} | {r['priority_now']} | {signal} | {dm} | {why} |")
+    add("")
+    add("*Now* = priority now: the same score with timing halved every 30 days since the newest GTM post.\n")
+
+    stale = [r for r in hot if r["freshness"] < 0.5]
+    add("## Signal freshness")
+    if stale:
+        add(f"{plural(len(stale), 'hot account')} {'has' if len(stale) == 1 else 'have'} no GTM post in the last {HALF_LIFE_DAYS} days "
+            "or no open GTM roles any more. I re-check these before any message:")
+        for r in stale[:8]:
+            why = "no open GTM roles in the latest capture" if r["age_days"] is None else f"newest GTM post {r['age_days']} days old"
+            add(f"- {name(r)}: score {r['final_score_num']} → priority now {r['priority_now']} ({why})")
+    else:
+        add(f"Every hot account has a GTM post from the last {HALF_LIFE_DAYS} days.")
     add("")
 
     add("## Where the signals come from")

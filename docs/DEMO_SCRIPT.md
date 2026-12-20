@@ -2,14 +2,17 @@
 
 Tono: como si fuera una llamada con un cliente, no un tour de herramientas. Ten abiertos: la tabla de Clay (ordenada por *Final Score*), el dashboard, la terminal en la carpeta del repo y el último reporte.
 
-## Números reales (16 dic 2026), apréndetelos
-- 133 empresas SaaS mid-size revisadas → **42** con contratación GTM en los últimos 45 días.
-- **23** con Final Score 60+. Top 3: temporal.io 91, chainguard.dev 89, tailscale.com 86.
-- Decision maker encontrado en **9 de 10** cuentas top (ej. Bob Spina, VP Sales en Tailscale; Terry Tripp, CRO en Tines) por ~5 créditos de Clay (0.5 por fila).
+## Números reales (captura del 20 dic 2026), apréndetelos
+- 133 empresas SaaS mid-size revisadas → **42** en la tabla, 39 con contratación GTM abierta hoy (3 ya no tienen roles abiertos: el sistema lo marca como *Ended*).
+- **20** con score 60+. Top 3: temporal.io 86, tailscale.com 77, planhat.com 75.
+- Score = 60% fit de IA (Clay) + 40% timing (script, refrescado cada día). Ej.: Temporal 0.6 × 85 + 0.4 × 87 = **86**. Clay lo puntuó 91 el 16 dic; el timing se refrescó desde los job boards el 20 dic.
+- **Priority now** (con frescura): Temporal 84, único Tier 1. 16 cuentas en Tier 2.
+- Historia para el demo 1 (decay): **Lemlist**. Clay le dio 83 el 16 dic. Hoy su último post GTM tiene 37 días → priority now **53**, baja al watch list.
+- Historia para el demo 2 (señal nueva): **ClickHouse**. Era nurture (53) en Clay. La captura del 20 dic encontró 17 roles GTM nuevos en 14 días y un post que dice "first Sales Development" → sube a **67**, hot.
+- Decision maker encontrado en **9 de 10** cuentas top de Clay (ej. Bob Spina, VP Sales en Tailscale; Terry Tripp, CRO en Tines) por ~5 créditos de Clay.
 - 84 llamadas de IA (fit + email) con Claude Haiku en tu propia key: menos de USD 0.10 en total.
-- Score final = 60% fit de IA + 40% timing del script. Ej.: Temporal 0.6 × 85 + 0.4 × 100 = **91**. Juro: buen fit (62) pero timing 15 → 43, nurture.
-- Tiers: Priority 80+ (**6** cuentas), Hot 60–79, Nurture <60.
-- Buying committee: **64** contactos para las 23 cuentas hot (18 con los 3 roles). Correos = patrón adivinado, marcados *unverified*. Sin teléfonos.
+- Buying committee: **64** contactos para 23 cuentas (18 con los 3 roles). Correos = patrón adivinado, *unverified*: el send gate dice "Verify emails first". Sin teléfonos.
+- Antes del demo corre `python run_daily.py` el 29 dic para que los datos sean del día.
 
 ## 1. The problem (1 min)
 > "I didn't want to show a generic table, so I built IntentSignal's own outbound. The question is: which B2B SaaS companies in your range, $3M to $200M in revenue, need outbound help right now? My signal is hiring. If a company is opening SDR, RevOps or GTM Engineer roles, they're investing in outbound this quarter, and you can book meetings faster than a new SDR ramps."
@@ -39,7 +42,8 @@ Si construiste tu botón **Export approved (N)**, enséñalo aquí:
 
 ### 4b. Expert layer (1.5 min) — ver docs/EXPERT_UPGRADES.md
 Abre Lemlist en el Pipeline (ordena por **Priority now**).
-> "Signals decay. Lemlist scores 83 in Clay, but its newest GTM post is 33 days old, so priority now is 62 and it drops to Tier 2. Below, the why-now is a chain: what we saw, what it means, what we say, and it has an expiry date."
+> "Signals decay. Clay scored Lemlist 83 on December 16th. Its newest GTM post is now 37 days old, so priority now is 53 and it drops to the watch list. The opposite happened to ClickHouse: it was nurture in Clay, then the daily run caught 17 new GTM roles and a 'first Sales Development' post, so it jumped to 67. Clay enriches once; timing refreshes every day for free."
+Abre ClickHouse y muestra la cadena: what we saw, what it means, what we say.
 Baja a **Data confidence**.
 > "Before I spend a client's domain reputation, I score how much I trust the data. All 64 emails are pattern guesses, so the send gate says verify first. Nothing unverified goes out; bounces stay under 2%."
 Abre **Results** → *Show simulated outcomes*.
