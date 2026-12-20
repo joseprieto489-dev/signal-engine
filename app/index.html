@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signal Engine</title>
+<meta name="claude:search" content="Signal Engine is a lead-scoring web app that ranks B2B SaaS companies hiring sales and GTM roles, so an outbound agency knows who to contact this week. It has an overview with a fit-versus-timing matrix, a filterable pipeline with account detail and email drafts, a client weekly report and a method page. Dark green and brass, editorial serif headings, like a private-bank client portal or a sales intelligence dashboard.">
+<meta name="description" content="Signal Engine: which B2B SaaS companies need outbound pipeline right now, scored from public hiring signals with Clay and Claude Code.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#overview" aria-label="Signal Engine home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5"/><path d="M6 18c3 0 4-8 7-8s3 12 6 12 3-6 7-6"/></svg>
+    <span>Signal Engine<small>for IntentSignal</small></span>
+  </a>
+  <nav class="scroll" id="nav">
+    <a href="#overview" data-v="overview">Overview</a>
+    <a href="#pipeline" data-v="pipeline">Pipeline</a>
+    <a href="#report" data-v="report">Client report</a>
+    <a href="#results" data-v="results">Results</a>
+    <a href="#method" data-v="method">Method</a>
+  </nav>
+  <label class="btn ghost" for="file" title="Read your Clay export and contacts CSV in this browser to see names, emails and phones">Load private data</label>
+  <input type="file" id="file" accept=".csv,text/csv" multiple hidden>
+</header>
+
+<div class="banner" id="banner" hidden></div>
+
+<main>
+  <!-- Overview -->
+  <section id="v-overview" class="view">
+    <div class="band hero">
+      <div class="wrap herogrid">
+        <div>
+        <p class="kicker" id="h-kicker"></p>
+        <h1 id="h-title">Loading signals</h1>
+        <p class="lede" id="h-lede"></p>
+        <div class="actions">
+          <a class="btn gold" href="#pipeline">Open the pipeline</a>
+          <a class="btn ghost" href="#report">Read this week's client report</a>
+        </div>
+        </div>
+        <dl class="figs" id="figs"></dl>
+      </div>
+    </div>
+    <div class="band">
+      <div class="wrap split">
+        <figure class="matrix">
+          <figcaption>
+            <h2>Fit against timing</h2>
+            <p>Each circle is a company. Up means a better match for IntentSignal's ICP, right means stronger hiring signals today. Circle size is open GTM roles. Select one to open it.</p>
+          </figcaption>
+          <svg id="matrix" role="img" aria-label="Scatter chart of companies by ICP fit and hiring timing"></svg>
+        </figure>
+        <aside class="first">
+          <h2>Reach out first</h2>
+          <p class="sub">Ranked by priority now: ICP fit plus hiring signals, discounted as the job posts age.</p>
+          <ol id="first"></ol>
+        </aside>
+      </div>
+    </div>
+    <div class="band alt">
+      <div class="wrap two">
+        <div>
+          <h2>What the job posts reveal</h2>
+          <p class="sub">Buying signals found in titles and full job descriptions, out of <span id="n-all"></span> companies.</p>
+          <div class="bars" id="bars-flags"></div>
+        </div>
+        <div>
+          <h2>Roles they are hiring</h2>
+          <p class="sub">Every role means a team that needs pipeline before it ramps.</p>
+          <div class="bars" id="bars-roles"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pipeline -->
+  <section id="v-pipeline" class="view" hidden>
+    <div class="band slim">
+      <div class="wrap">
+        <div class="head-row">
+          <h1>Pipeline</h1>
+          <p class="sub" id="count"></p>
+        </div>
+        <div class="tools">
+          <input id="q" type="search" placeholder="Search company, role, tool or region" aria-label="Search accounts">
+          <div class="seg" id="tiers" role="group" aria-label="Score tier">
+            <button data-t="all" aria-pressed="true">All</button>
+            <button data-t="priority">Priority 80+</button>
+            <button data-t="hot">Hot 60–79</button>
+            <button data-t="nurture">Nurture</button>
+          </div>
+          <label class="sel">Sort
+            <select id="sort">
+              <option value="score">Final score</option>
+              <option value="now">Priority now (freshness)</option>
+              <option value="fit">ICP fit</option>
+              <option value="signal">Timing signal</option>
+              <option value="gtmOpen">Open GTM roles</option>
+              <option value="newest">Newest posting</option>
+            </select>
+          </label>
+          <button class="btn ghost" id="export" type="button" disabled title="Approve accounts first">Export approved (0)</button>
+        </div>
+        <div class="chips" id="chips" role="group" aria-label="Filter by buying signal"></div>
+      </div>
+    </div>
+    <div class="band tight">
+      <div class="wrap">
+        <ol class="list" id="list"></ol>
+        <p class="empty" id="empty" hidden>No account matches these filters. <button class="link" id="reset">Clear filters</button></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Report -->
+  <section id="v-report" class="view" hidden>
+    <div class="band">
+      <div class="wrap">
+        <div class="head-row">
+          <h1>Client report</h1>
+          <div class="actions">
+            <button class="btn ghost" id="copy-report">Copy as Markdown</button>
+            <button class="btn ghost" id="print-report" hidden>Print or save PDF</button>
+          </div>
+        </div>
+        <article class="paper" id="paper"></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Results and learning loop -->
+  <section id="v-results" class="view" hidden>
+    <div class="band slim">
+      <div class="wrap">
+        <div class="head-row">
+          <h1>Results and learning loop</h1>
+          <div class="actions">
+            <button class="btn ghost" id="sim" type="button" aria-pressed="false">Show simulated outcomes</button>
+            <button class="btn ghost" id="clear-out" type="button">Clear my logged outcomes</button>
+          </div>
+        </div>
+        <p class="sub" id="res-note"></p>
+        <dl class="figs resfigs" id="res-figs"></dl>
+      </div>
+    </div>
+    <div class="band alt">
+      <div class="wrap two">
+        <div>
+          <h2>Deliverability and health checks</h2>
+          <p class="sub">The limits that keep the client's domains out of spam. Checked every week before volume goes up.</p>
+          <ul class="health" id="res-health"></ul>
+        </div>
+        <div>
+          <h2>Does the score predict results?</h2>
+          <p class="sub">Positive-reply rate by tier. If Tier 1 doesn't beat Tier 3, the score needs work, not the copy.</p>
+          <div class="tw"><table class="rtab"><thead><tr><th>Tier</th><th>Rule</th><th>Contacts</th><th>Positive</th></tr></thead><tbody id="res-tiers"></tbody></table></div>
+        </div>
+      </div>
+    </div>
+    <div class="band">
+      <div class="wrap">
+        <h2>Which signals actually work</h2>
+        <p class="sub">Lift = positive-reply rate at accounts with the signal ÷ the overall rate. A signal's points change only with 20+ contacts behind it, by at most half per review, and by hand: the loop suggests, a person decides.</p>
+        <div class="tw"><table class="rtab"><thead><tr><th>Signal</th><th>Contacts</th><th>Positive</th><th>Lift</th><th>Points today</th><th>Suggestion</th></tr></thead><tbody id="res-signals"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Method -->
+  <section id="v-method" class="view" hidden>
+    <div class="band hero slimhero">
+      <div class="wrap">
+        <h1>From a public job post to a meeting-ready account</h1>
+        <p class="lede">A company that hires SDRs, BDRs, RevOps or a GTM Engineer is investing in outbound this quarter. New reps take months to ramp; IntentSignal books meetings in weeks. Signal Engine finds those companies every day and explains why each one is on the list.</p>
+      </div>
+    </div>
+    <div class="band">
+      <div class="wrap">
+        <ol class="steps">
+          <li><b>Capture</b><span>Python reads Greenhouse, Lever and Ashby boards for about 130 mid-size SaaS companies and keeps GTM roles from the last 45 days.</span><code>signals/capture_signals.py</code></li>
+          <li><b>Pre-score</b><span>Rules turn titles, posting dates and job descriptions into signals and a 0–100 timing score, with a plain-English reason for each point.</span><code>pre_score · why_flagged</code></li>
+          <li><b>Enrich in Clay</b><span>An AI column scores ICP fit and writes the why-now line. People search runs only on accounts above 60, to save credits.</span><code>Clay table · Claude Haiku</code></li>
+          <li><b>Review</b><span>This app ranks the accounts, shows the evidence and the draft, and lets a human approve or skip every message. Nothing is sent from here.</span><code>app/</code></li>
+          <li><b>Report</b><span>A weekly update for the client's VP of Sales: what came in, who to contact, what changed and what I need from them.</span><code>report/weekly_report.py</code></li>
+        </ol>
+      </div>
+    </div>
+    <div class="band alt">
+      <div class="wrap two">
+        <div>
+          <h2>How the score is built</h2>
+          <div class="formula">
+            <div><b>60%</b><span>ICP fit</span><small>Clay AI column: B2B SaaS, $3M–$200M revenue, sells to businesses, not already a client.</small></div>
+            <div><b>40%</b><span>Timing</span><small>Hiring signals from the job boards, rescaled so the strongest accounts don't tie.</small></div>
+          </div>
+          <p class="sub">Final score = 0.6 × fit + 0.4 × timing. Priority is 80 and above, hot is 60 to 79, nurture is below 60.</p>
+          <p class="sub"><b>Priority now</b> adds signal decay: timing is multiplied by freshness, 0.5 ^ (days since the newest GTM post ÷ 30). A post from today keeps 100% of its timing, one from a month ago keeps 50%. Tiers use priority now: Tier 1 gets three contacts and hand-written first lines, Tier 2 two contacts and a custom opener, Tier 3 waits on the watch list.</p>
+          <p class="sub"><b>Data confidence</b> (0–100) is four parts of 25: evidence, freshness, contacts found, and email quality. Only an email that Clay's waterfall marks valid passes the send gate.</p>
+          <p class="sub" id="example"></p>
+          <p class="sub">Every AI prompt may only use facts from earlier columns, so no claim in a draft is invented.</p>
+        </div>
+        <div>
+          <h2>The signals</h2>
+          <dl class="gloss" id="gloss"></dl>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-label="Account detail" hidden tabindex="-1"></aside>
+<dialog class="xdlg" id="xdlg" aria-labelledby="xdlg-h">
+  <h3 id="xdlg-h">Export approved</h3>
+  <p class="sub">This preview can't download files, so the rows are below. Press <b>Copy</b>, open Excel or Google Sheets, click cell A1 and paste (Ctrl+V).</p>
+  <textarea id="xdlg-t" readonly spellcheck="false" aria-label="Approved accounts as tab-separated text"></textarea>
+  <div class="dec"><button class="btn gold" id="xdlg-copy" type="button">Copy</button><button class="btn ghost" id="xdlg-close" type="button">Close</button></div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<footer class="band foot">
+  <div class="wrap">
+    <p id="foot"></p>
+    <p>Built by Jose with Clay and Claude Code. Public snapshot: decision-maker names and contact details are not published.</p>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="sequences.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

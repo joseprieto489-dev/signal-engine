@@ -10,6 +10,7 @@ Steps:
   3. clay/normalize_export.py    -> data/clay_export.csv (signal columns merged in)
   4. outreach/build_outbox.py    -> outreach/out/ drafts (dry run, nothing is sent)
   5. report/weekly_report.py     -> report/out/weekly_report_<date>.md
+  6. app/build_data.py           -> app/data.js (public snapshot for the web app)
 """
 import argparse
 import subprocess
@@ -41,7 +42,8 @@ def main() -> None:
         return
     run("4. Build today's outbox (dry run)", ["outreach/build_outbox.py"])
     run("5. Write the client report", ["report/weekly_report.py", "--current", "data/clay_export.csv"])
-    print("\nDone. Open dashboard/index.html to review accounts.")
+    run("6. Refresh the web app data", ["app/build_data.py"])
+    print("\nDone. Open app/index.html (or run python -m http.server and go to /app/) to review accounts.")
 
 
 if __name__ == "__main__":

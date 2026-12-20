@@ -23,8 +23,15 @@ A company that is hiring SDRs, BDRs, RevOps or a GTM Engineer is investing in ou
 |---|---|---|
 | 1. Capture | `signals/capture_signals.py` | Reads public job boards for ~130 mid-size B2B SaaS companies, keeps GTM roles posted in the last 45 days, gives a 0–100 pre-score by role type and hiring volume. |
 | 2. Enrich & score | Clay ([setup guide](clay/CLAY_TABLE_SETUP.md)) | Company profile, AI fit score against IntentSignal's ICP, decision maker, why-now, and an 80-word email that only uses facts from earlier columns. |
-| 3. Prioritize | `dashboard/index.html` | Sortable, filterable view of the accounts with the draft for each one. |
+| 3. Prioritize | `app/` ([details](app/README.md)) | Web app: overview with a fit-versus-timing matrix, ranked pipeline with filters, account view with evidence and the first email, approve or skip, and the client report. |
 | 4. Report | `report/weekly_report.py` | Weekly update for the client's VP of Sales: what came in, top 10, what changed vs last week, recommendation and asks. |
+
+### Expert layer ([details](docs/EXPERT_UPGRADES.md))
+- **Signal decay.** Priority now = 0.6 × fit + 0.4 × timing × freshness, with timing halved every 30 days since the newest GTM post.
+- **Daily refresh, no credits.** Clay enriches once; `run_daily.py` refreshes the signal columns from the job boards and recomputes the score.
+- **Why-now chain, data confidence and a send gate.** Only emails that Clay's waterfall marks valid can be sent.
+- **Tiers that decide effort** and a **Results view** with deliverability checks and signal lift (learning loop).
+- **Tests on every push**, including a privacy test on the public data and a browser smoke test.
 
 ### Design decisions
 - **Two-layer scoring.** A free rule-based score in code, then an AI fit score in Clay. Final = 60% fit + 40% signal.
@@ -43,9 +50,9 @@ python signals/capture_signals.py            # -> data/signals.csv
 #    Export the table (Tools > Export > Download CSV), then normalize the column names:
 python clay/normalize_export.py ~/Downloads/signals-Default-view-export-*.csv
 
-# 3. Dashboard
-python -m http.server 8000                   # then open http://localhost:8000/dashboard/
-#    (or open dashboard/index.html and use "Load Clay export")
+# 3. Web app
+python app/build_data.py                     # public snapshot -> app/data.js
+python -m http.server 8000                   # then open http://localhost:8000/app/
 
 # 4. Weekly client report
 python report/weekly_report.py --current data/clay_export.csv
@@ -54,11 +61,17 @@ python report/weekly_report.py --current data/clay_export.csv --previous data/cl
 
 `data/sample_clay_export.csv` is **fictional sample data** for testing the dashboard and report only.
 
+```bash
+# Tests (also run by GitHub Actions on every push)
+python -m unittest discover -s tests -v      # pipeline + privacy of app/data.js
+node tests/smoke.js                          # every view in a real browser (needs playwright)
+```
+
 ## What I'd add for a real client
 - Clay webhook instead of CSV, on a daily schedule.
 - Push approved rows to HubSpot or Salesforce and a sequencer.
 - More signals: funding rounds, new sales leaders, tech-stack changes, website visits.
-- Feedback loop: replies and meetings booked feed back into the score weights.
+- Outcomes from the sending tool (Instantly, Smartlead) through a webhook into the Results view, instead of logging by hand.
 
 Built with Claude Code and Clay.
 

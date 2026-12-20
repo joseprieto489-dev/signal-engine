@@ -113,3 +113,11 @@ Actions → Export → CSV. Guárdalo como `data/clay_export.csv`. El dashboard 
 - "I score in two layers: a cheap rule-based pre-score in code, then an AI fit score in Clay. Paid enrichment only runs on rows above 60, so credits go to accounts that matter."
 - "Every AI column only uses facts from earlier columns, so the copy can't invent claims."
 - "Swap the signal source and the ICP prompt and this works for any client."
+
+## 6. People table (contacts live in Clay too, 0 credits)
+
+1. Run `python clay/build_people_import.py`. It writes `data/clay_people_import.csv` (gitignored: real names).
+2. In the same Clay workbook: **+ Add → Import from CSV**, name the table `people`.
+3. Add a column **Lookup single row in other table** → table `signals`, match `Company Domain` to `Company Domain`, return `Final Score` and `Why Now`.
+4. Add a view filtered to `Final Score >= 60`, sorted by score: this is the call list for the demo.
+5. Optional, only with credits approved: an email validation column on 2 or 3 demo accounts, to turn "pattern guess" emails into verified ones.
