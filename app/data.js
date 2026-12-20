@@ -64,7 +64,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "Head of Demand Gen & Lifecycle Marketing",
    "hasDm": true,
    "email": "Hi there,\n\nTemporal has 14 open sales and GTM roles, including BDRs, so meeting-booking capacity is likely lagging until those reps ramp.\n\nIntentSignal fills that gap. We watch the market for buying signals and book meetings for your reps, so pipeline keeps building while new SDRs get up to speed.\n\nWorth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "sales@temporal.io",
+    "area": "Ventas",
+    "status": "Público — sin prueba de entrega",
+    "source": "https://temporal.io/blog/building-long-running-interactive-mcp-tools-temporal",
+    "note": "Fuente oficial con más de 12 meses; reconfirmar vigencia."
+   }
   },
   {
    "slug": "chainguard",
@@ -126,7 +133,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "Head of Growth & Marketing Operations",
    "hasDm": true,
    "email": "Hi there,\n\nChainguard has 22 sales and GTM roles open, including a Staff Revenue Operations Manager for EMEA. New BDRs take time to ramp, so pipeline can slow while that team is still hiring.\n\nIntentSignal runs signal-based cold email for B2B SaaS. We watch the market for buying signals and book meetings for your reps while the new team comes up to speed.\n\nWorth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "hello@chainguard.dev",
+    "area": "General / ventas",
+    "status": "Público — sin prueba de entrega",
+    "source": "https://secwaypoint.com/company/chainguard",
+    "note": "Directorio público externo; no confirmado en web oficial."
+   }
   },
   {
    "slug": "tailscale",
@@ -186,7 +200,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "Vice President of Sales",
    "hasDm": true,
    "email": "Hi there,\n\nTailscale is hiring a GTM Engineer and has 23 open sales and GTM roles, so pipeline has to hold while new hires ramp.\n\nIntentSignal runs signal-based cold email for B2B SaaS. We watch for buying signals and book meetings for your reps, so pipeline builds while new SDRs and ABM managers come up to speed. Meetings booked this month give the new team real conversations to work from.\n\nWorth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "partnerships@tailscale.com",
+    "area": "Alianzas",
+    "status": "Público — sin prueba de entrega",
+    "source": "https://info.tailscale.com/hubfs/1Password%20%2B%20Tailscale.pdf",
+    "note": "Documento oficial de alianzas. No es el correo de un decisor."
+   }
   },
   {
    "slug": "lemlist",
@@ -233,7 +254,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "Sales Team Lead EMEA",
    "hasDm": true,
    "email": "Hi there,\n\nWith 22 open roles, including 3 sales and GTM positions plus new GTM engineer and Growth & PLG hires, lemlist is scaling pipeline now.\n\nIntentSignal watches the market for buying signals and books meetings for your reps, so pipeline keeps building while new SDRs are still ramping.\n\nWorth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "",
+    "area": "Formulario de demo",
+    "status": "Sin correo público encontrado",
+    "source": "https://www.lemlist.com/contact-sales",
+    "note": "Formulario comercial oficial. No se confirmó un correo comercial público."
+   }
   },
   {
    "slug": "planhat",
@@ -291,7 +319,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "Head of Growth & Product Marketing",
    "hasDm": true,
    "email": "Hi there,\n\nPlanhat has 8 open sales and GTM roles right now, including six AE openings and a GTM Engineer. New reps need pipeline before they ramp, and outbound meetings booked this month are worth more than ones booked next quarter.\n\nIntentSignal runs signal-based cold email for B2B SaaS. We watch the market for buying signals and book meetings for your reps while new hires get up to speed.\n\nWorth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "sales@planhat.com",
+    "area": "Ventas",
+    "status": "Público — sin prueba de entrega",
+    "source": "https://www.planhat.com/contact/sales",
+    "note": "Publicado como Email Sales."
+   }
   },
   {
    "slug": "sanity",
@@ -343,7 +378,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "Vice President Revenue Operations",
    "hasDm": true,
    "email": "Hi there,\n\nSanity has three open sales and GTM roles, plus a Director of Revenue Operations and a Senior Growth Engineer, Acquisitions. That reads like outbound is being built out before the new SDRs ramp.\n\nIntentSignal runs signal-based cold email for B2B SaaS. We watch the market for buying signals and book meetings for your reps, so pipeline shows up while new hires are still getting up to speed.\n\nWorth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "sales@sanity.io",
+    "area": "Ventas / partners",
+    "status": "Público — sin prueba de entrega",
+    "source": "https://www.sanity.io/partners",
+    "note": "Publicado en enlace Become a Partner."
+   }
   },
   {
    "slug": "tines",
@@ -394,7 +436,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "Chief Revenue Officer (CRO)",
    "hasDm": true,
    "email": "Hi there,\n\nTines is hiring 15 sales and GTM roles right now, including SDRs. IntentSignal can book meetings for your team while those new reps are still ramping.\n\nIntentSignal runs signal-based cold email for B2B SaaS. We watch the market for buying signals and turn them into booked meetings.\n\nWorth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "hello@tines.com",
+    "area": "General",
+    "status": "Público — sin prueba de entrega",
+    "source": "https://www.tines.com/contact/",
+    "note": "Canal para consultas que no corresponden a otros departamentos."
+   }
   },
   {
    "slug": "writer",
@@ -445,7 +494,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "Chief Revenue Officer",
    "hasDm": true,
    "email": "Hi there,\n\nWriter has 10 open sales and GTM roles, including a UK sales development rep, so new reps will need pipeline before they ramp. IntentSignal runs signal-based cold email for B2B SaaS. We watch the market for buying signals and book meetings for your reps, so pipeline starts building while new SDRs are still getting up to speed. Booking meetings this month beats waiting on SDR hiring. Worth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "marketing@writer.com",
+    "area": "Marketing / general",
+    "status": "Público — sin prueba de entrega",
+    "source": "https://www.crunchbase.com/organization/writer",
+    "note": "Correo publicado en directorio externo Crunchbase; no corroborado en página oficial."
+   }
   },
   {
    "slug": "drata",
@@ -492,7 +548,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "",
    "hasDm": false,
    "email": "Hi there,\n\nDrata is hiring a GTM Engineer and has 2 open sales/GTM roles, plus commercial AEs across PA, OH, and CT. New pipeline capacity from those hires needs meetings booked before reps ramp.\n\nIntentSignal runs signal-based cold email for B2B SaaS. We watch the market for buying signals and book meetings for your reps, so pipeline builds while new hires are still ramping.\n\nWorth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "getstarted@drata.com",
+    "area": "Ventas / demo",
+    "status": "Público — sin prueba de entrega",
+    "source": "https://www.tprassociation.org/vendor-profiles/drata",
+    "note": "Perfil público de asociación sectorial; también publica partnerships@drata.com. Fuente externa."
+   }
   },
   {
    "slug": "pigment",
@@ -550,7 +613,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "",
    "hasDm": false,
    "email": "Hi there,\n\nPigment is hiring a BDR for Benelux (Dutch or Flemish speaking) and has 6 open sales and GTM roles. You're also hiring BDRs across South EMEA and Paris right now.\n\nIntentSignal runs signal-based cold email for B2B SaaS. We watch the market for buying signals and book meetings for your reps, so pipeline keeps building while new SDRs are still ramping.\n\nWorth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "contact@gopigment.com",
+    "area": "General",
+    "status": "Público — sin prueba de entrega",
+    "source": "https://engineering.pigment.com/legal-notices/",
+    "note": "Correo general publicado en aviso del blog oficial. Dominio de correo histórico gopigment.com; reconfirmar vigencia."
+   }
   },
   {
    "slug": "vanta",
@@ -600,7 +670,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "Head of Growth Marketing",
    "hasDm": true,
    "email": "Hi there,\n\nVanta is hiring a Business Development Representative with French fluency while you have four open sales and GTM roles, which usually means pipeline needs to start before new reps ramp.\n\nIntentSignal runs signal-based cold email for B2B SaaS. We watch the market for buying signals and book meetings for your reps, so pipeline in France, DACH, and Brazil can start before new AEs and BDRs are fully ramped.\n\nWorth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "sales@vanta.com",
+    "area": "Ventas",
+    "status": "Público — sin prueba de entrega",
+    "source": "https://s3-us-west-1.amazonaws.com/partnerpage.prod/media/tech_partner_resources/9e5f51d5-664f-4426-9c69-47954bd61af2/066db018-21b6-438d-80a0-3c29d2ea7f8a.pdf",
+    "note": "Folleto de Vanta alojado en portal de partners; material de 2024, más de 12 meses. Reconfirmar vigencia."
+   }
   },
   {
    "slug": "rillet",
@@ -639,7 +716,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "",
    "hasDm": false,
    "email": "Hi there,\n\nRillet is hiring a Director of Revenue Operations and has two open sales and GTM roles. Pipeline ownership shifts when new GTM leaders arrive, and that's the window we target.\n\nIntentSignal watches the market for buying signals and books meetings for your reps, so pipeline keeps building while new SDRs are still ramping.\n\nWorth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "sales@rillet.com",
+    "area": "Ventas",
+    "status": "Público — sin prueba de entrega",
+    "source": "https://www.rillet.com/news/contractor-payments-fully-automated-introducing-the-rillet-x-deel-integration",
+    "note": "Publicado para consultas de la integración Rillet x Deel."
+   }
   },
   {
    "slug": "iterable",
@@ -694,7 +778,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "",
    "hasDm": false,
    "email": "Hi there,\n\nIterable is hiring Business Development Representatives and has four open sales and GTM roles, so outbound is scaling now.\n\nIntentSignal watches the market for buying signals and books meetings for your reps, so pipeline keeps building while new hires are still ramping.\n\nWorth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "hello@iterable.com",
+    "area": "General",
+    "status": "Público — sin prueba de entrega",
+    "source": "https://iterable.com/imge-casestudy",
+    "note": "Correo en documento de caso de éxito oficial; fecha original no confirmada."
+   }
   },
   {
    "slug": "aftership",
@@ -739,7 +830,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "",
    "hasDm": false,
    "email": "Hi there,\n\nAfterShip has three open sales and GTM roles, including a Business Development Representative, so pipeline needs to keep growing while those hires ramp.\n\nIntentSignal runs signal-based cold email for B2B SaaS. We watch the market for buying signals and book meetings for your reps, so meetings land while new SDRs are still getting up to speed.\n\nWorth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "",
+    "area": "Formulario comercial",
+    "status": "Sin correo público encontrado",
+    "source": "https://www.aftership.com/contact-us",
+    "note": "Página oficial con acceso a Enterprise sales. No se confirmó correo comercial público."
+   }
   },
   {
    "slug": "attio",
@@ -781,7 +879,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "",
    "hasDm": false,
    "email": "Hi there,\n\nAttio is hiring Sales Development Representatives right now, with two sales and GTM roles open. Pipeline can lag while new SDRs ramp.\n\nIntentSignal runs signal-based cold email for B2B SaaS. We watch the market for buying signals and book meetings for your reps, so pipeline builds before those new hires are fully productive.\n\nWorth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "sales@attio.com",
+    "area": "Ventas",
+    "status": "Público — sin prueba de entrega",
+    "source": "https://attio.com/p/crm-for-startup",
+    "note": "Publicado para consultas sobre programa de startups."
+   }
   },
   {
    "slug": "airbyte",
@@ -826,7 +931,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "",
    "hasDm": false,
    "email": "Hi there,\n\nYou're hiring four enterprise Account Executives right now, so the new reps will need pipeline while they ramp.\n\nIntentSignal watches the market for buying signals and books meetings for your reps. Meetings booked this month would land while those hires are still getting up to speed.\n\nWorth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "sales@airbyte.io",
+    "area": "Ventas",
+    "status": "Público — sin prueba de entrega",
+    "source": "https://aws.amazon.com/marketplace/pp/prodview-izvitkdjd4gmc",
+    "note": "Ficha del vendedor Airbyte en AWS Marketplace. El correo publicado usa airbyte.io, no airbyte.com."
+   }
   },
   {
    "slug": "paddle",
@@ -867,7 +979,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "",
    "hasDm": false,
    "email": "Hi there,\n\nPaddle is hiring a Director of Demand Generation and has two open sales and GTM roles, which points to pipeline being rebuilt.\n\nIntentSignal runs signal-based cold email for B2B SaaS. We watch the market for buying signals and book meetings for your reps, so meetings can land while new SDRs are still ramping.\n\nWorth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "",
+    "area": "Contacto / ventas",
+    "status": "Sin correo público encontrado",
+    "source": "https://www.paddle.com/contact",
+    "note": "Canal oficial de contacto; no se confirmó correo comercial. sellers@paddle.com es soporte, no se usa como prospecto."
+   }
   },
   {
    "slug": "motherduck",
@@ -910,7 +1029,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "",
    "hasDm": false,
    "email": "Hi there,\n\nMotherDuck has 3 open sales and GTM roles, including a Business Development Representative opening. Three new hires will need pipeline before they ramp, and that's the gap we close. IntentSignal watches the market for buying signals and books meetings for your reps, so pipeline starts while new SDRs are still getting up to speed.\n\nWorth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "info@motherduck.com",
+    "area": "General",
+    "status": "Público — sin prueba de entrega",
+    "source": "https://motherduck.com/contact-us/",
+    "note": "Empresa de bases de datos de Seattle; no confundir con empresa australiana Mother Duck."
+   }
   },
   {
    "slug": "customerio",
@@ -951,7 +1077,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "",
    "hasDm": false,
    "email": "Hi there,\n\nCustomer.io is hiring an Associate Account Executive for UK & Ireland, with 4 open sales and GTM roles. Four new AEs in the UK and Americas will need pipeline before they ramp, and outbound can fill it this month.\n\nIntentSignal watches the market for buying signals and books meetings for your reps, so pipeline builds while new hires are still ramping.\n\nWorth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "win@customer.io",
+    "area": "General / alianzas",
+    "status": "Público — sin prueba de entrega",
+    "source": "https://customer.io/contact",
+    "note": "Publicado para consultas generales, incluidas alianzas."
+   }
   },
   {
    "slug": "vitally",
@@ -997,7 +1130,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "",
    "hasDm": false,
    "email": "Hi there,\n\nVitally is hiring a Sales Development Representative, with 2 open sales and GTM roles and mid-market AE capacity being added now. Those hires will need time to ramp, and pipeline can stall in the meantime.\n\nIntentSignal runs signal-based cold email for B2B SaaS. We watch the market for buying signals and book meetings for your reps, so pipeline keeps building while new SDRs get up to speed.\n\nWorth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "hello@vitally.io",
+    "area": "General / comercial",
+    "status": "Público — sin prueba de entrega",
+    "source": "https://www.vitally.io/contact",
+    "note": "Publicado en página oficial de contacto."
+   }
   },
   {
    "slug": "postscript",
@@ -1039,7 +1179,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "",
    "hasDm": false,
    "email": "Hi there,\n\nPostscript is hiring a Business Development Representative, so outbound is being funded now. IntentSignal can book meetings for your reps before that hire ramps.\n\nWe run signal-based cold email for B2B SaaS. We watch the market for buying signals and book meetings for your team, so pipeline builds while new SDRs are still ramping.\n\nWorth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "sales@postscript.io",
+    "area": "Ventas",
+    "status": "Público — sin prueba de entrega",
+    "source": "https://postscript.io/install",
+    "note": "Publicado para consultas comerciales y planes personalizados."
+   }
   },
   {
    "slug": "mercury",
@@ -1086,7 +1233,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "",
    "hasDm": false,
    "email": "Hi there,\n\nMercury is hiring a Manager - Sales Development and has 2 open sales and GTM roles, so outbound looks like it's being built now.\n\nIntentSignal runs signal-based cold email for B2B SaaS. We watch the market for buying signals and book meetings for your reps, so pipeline is produced while new SDRs are still ramping.\n\nWorth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "hello@mercury.com",
+    "area": "General",
+    "status": "Público — sin prueba de entrega",
+    "source": "https://mercury.com/about",
+    "note": "Fintech Mercury; no Mercury Systems. Canal general Email us."
+   }
   },
   {
    "slug": "contentful",
@@ -1136,7 +1290,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "",
    "hasDm": false,
    "email": "Hi there,\n\nContentful has 10 open sales and GTM roles, including Enterprise Account Executive, so new reps will need pipeline before quota pressure hits this quarter.\n\nIntentSignal runs signal-based cold email for B2B SaaS. We watch the market for buying signals and book meetings for your reps, so pipeline builds while new SDRs are still ramping.\n\nWorth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "sales@contentful.com",
+    "area": "Ventas",
+    "status": "Público — sin prueba de entrega",
+    "source": "https://www.contentful.com/downloads/case-studies/Nike-demodern-CaseStudy.pdf",
+    "note": "Documento oficial; fecha original no confirmada, índice indica más de 12 meses. Reconfirmar vigencia."
+   }
   },
   {
    "slug": "unify",
@@ -1178,7 +1339,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "",
    "hasDm": false,
    "email": "Hi there,\n\nUnify is hiring a BDR Manager and has 2 open sales and GTM roles, which means outbound headcount is being built now.\n\nIntentSignal runs signal-based cold email for B2B SaaS. We watch the market for buying signals and book meetings for your reps, so pipeline is being produced while new SDRs are still ramping.\n\nWorth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "hello@unifygtm.com",
+    "area": "Consultas comerciales",
+    "status": "Público — sin prueba de entrega",
+    "source": "https://www.unifygtm.com/thank-you/trial-and-demo",
+    "note": "Publicado para consultas tras demo / prueba."
+   }
   },
   {
    "slug": "secureframe",
@@ -1221,7 +1389,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "",
    "hasDm": false,
    "email": "Hi there,\n\nSecureframe has one SDR role open right now, which tells me you're scaling pipeline now.\n\nIntentSignal runs signal-based cold email for B2B SaaS. We watch the market for buying signals and book meetings for your reps, so pipeline keeps building while a new SDR is still ramping.\n\nWorth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "partnerships@secureframe.com",
+    "area": "Alianzas",
+    "status": "Público — sin prueba de entrega",
+    "source": "https://secureframe.com/es-es/partners/auditor-partners",
+    "note": "Publicado en programa oficial de partners; orientar propuesta a alianzas."
+   }
   },
   {
    "slug": "storyblok",
@@ -1254,7 +1429,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "",
    "hasDm": false,
    "email": "Hi there,\n\nStoryblok is hiring an Account Executive for North Eastern USA, with 2 sales and GTM roles open. Two new AE hires in US markets usually mean pipeline targets are rising.\n\nIntentSignal watches the market for buying signals and books meetings for your reps, so pipeline builds while new hires are still ramping this quarter.\n\nWorth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "marketing@storyblok.com",
+    "area": "Marketing / contacto",
+    "status": "Público — sin prueba de entrega",
+    "source": "https://www.storyblok.com/fs/enterprise-contact",
+    "note": "Correo alternativo publicado si falla el formulario Enterprise Contact."
+   }
   },
   {
    "slug": "hex",
@@ -1292,7 +1474,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "",
    "hasDm": false,
    "email": "Hi there,\n\nYour team is hiring a Manager, Sales Development, so you're building that function now. Standing it up now means meetings booked faster than a new SDR can ramp.\n\nIntentSignal runs signal-based cold email for B2B SaaS. We watch the market for buying signals and book meetings for your reps while new hires are still ramping.\n\nWorth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "partnerships@hex.tech",
+    "area": "Alianzas / integraciones",
+    "status": "Público — sin prueba de entrega",
+    "source": "https://hex.tech/product/integrations/",
+    "note": "Publicado para nuevas integraciones / alianzas."
+   }
   },
   {
    "slug": "descript",
@@ -1338,7 +1527,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "",
    "hasDm": false,
    "email": "Hi there,\n\nDescript is hiring an AI Growth Specialist (BDR) and has 2 open sales and GTM roles, so outbound looks like it's being built now.\n\nIntentSignal runs signal-based cold email for B2B SaaS. We watch the market for buying signals and book meetings for your reps, so pipeline keeps building while a new BDR is still ramping.\n\nWorth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "",
+    "area": "Acceso a contacto comercial",
+    "status": "Sin correo público encontrado",
+    "source": "https://help.descript.com/connect-with-us/get-help",
+    "note": "Sección Contact sales con enlace Get in touch. No se usa support@descript.com para prospección."
+   }
   },
   {
    "slug": "lattice",
@@ -1378,7 +1574,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "",
    "hasDm": false,
    "email": "Hi there,\n\nLattice is hiring an Account Executive for Mid Market, with three open sales and GTM roles right now. New reps need pipeline before they ramp, and that gap is where we come in.\n\nIntentSignal runs signal-based cold email for B2B SaaS. We watch the market for buying signals and book meetings for your reps, so pipeline builds while new hires are still getting up to speed.\n\nWorth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "hello@lattice.com",
+    "area": "Ventas / general",
+    "status": "Público — sin prueba de entrega",
+    "source": "https://people.lattice.com/rs/372-AAD-485/images/LifeLabs%20Learning%20Performance%20Review%20Playbook.pdf",
+    "note": "Playbook oficial antiguo: más de 12 meses. Reconfirmar vigencia."
+   }
   },
   {
    "slug": "loopreturns",
@@ -1417,7 +1620,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "",
    "hasDm": false,
    "email": "Hi there,\n\nLoop Returns is hiring a GTM Engineer, Growth, which suggests outbound is being built out now.\n\nIntentSignal runs signal-based cold email for B2B SaaS. We watch the market for buying signals and book meetings for your reps, so pipeline shows up while new SDRs are still ramping.\n\nMeetings booked before that GTM hire ramps are worth having. Worth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "partnerships@loopreturns.com",
+    "area": "Alianzas",
+    "status": "Público — sin prueba de entrega",
+    "source": "https://www.loopreturns.com/partners/",
+    "note": "Publicado por programa oficial de partners."
+   }
   },
   {
    "slug": "gorgias",
@@ -1460,7 +1670,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "",
    "hasDm": false,
    "email": "Hi there,\n\nGorgias is hiring an AI Growth & Demand Generation Manager and has one open sales/GTM role, so pipeline targets are being set now.\n\nIntentSignal runs signal-based cold email for B2B SaaS. We watch the market for buying signals and book meetings for your reps, so pipeline builds while new SDRs are still ramping.\n\nWorth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "",
+    "area": "Formulario de demo / chat comercial",
+    "status": "Sin correo público encontrado",
+    "source": "https://www.gorgias.com/demo",
+    "note": "Formulario comercial oficial y acceso a chat con ventas. No se confirmó correo comercial público; soporte queda excluido."
+   }
   },
   {
    "slug": "omni",
@@ -1500,7 +1717,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "",
    "hasDm": false,
    "email": "Hi there,\n\nOmni is hiring an Enterprise Account Executive, Public Sector, and has 2 open sales and GTM roles. With two AE hires still open, outbound meetings could fill pipeline before those new reps ramp.\n\nIntentSignal watches the market for buying signals and books meetings for your reps, so pipeline builds while new reps are still ramping.\n\nWorth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "partners@omni.co",
+    "area": "Alianzas",
+    "status": "Público — sin prueba de entrega",
+    "source": "https://omni.co/partners",
+    "note": "Publicado en Connect with our team del programa de partners."
+   }
   },
   {
    "slug": "narvar",
@@ -1543,7 +1767,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "",
    "hasDm": false,
    "email": "Hi there,\n\nNarvar is hiring an Account Executive, Growth and has 2 open sales and GTM roles, so new pipeline is likely being built now.\n\nIntentSignal runs signal-based cold email for B2B SaaS. We watch the market for buying signals and book meetings for your reps, so pipeline keeps building while new hires are still ramping.\n\nWorth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "partnerships@narvar.com",
+    "area": "Alianzas / integraciones",
+    "status": "Público — sin prueba de entrega",
+    "source": "https://support.narvar.com/hc/en-us/articles/360052501193-Magento-Installation-Guide",
+    "note": "Publicado como contacto de integración en documentación oficial. Confirmar que el canal admita nuevas alianzas."
+   }
   },
   {
    "slug": "clickhouse",
@@ -1594,7 +1825,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "",
    "hasDm": false,
    "email": "Hi there,\n\nClickHouse has 19 open sales and GTM roles, including Account Executive, AI Native in Austin, TX, so new reps will need pipeline before they finish ramping.\n\nIntentSignal watches the market for buying signals and books meetings for your reps, so pipeline builds while new hires get up to speed.\n\nWorth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "sales@clickhouse.com",
+    "area": "Ventas",
+    "status": "Público — sin prueba de entrega",
+    "source": "https://raw.githubusercontent.com/ClickHouse/clickhouse-presentations/master/2023-meetup-singapore-2/Optimizations.pdf",
+    "note": "Presentación del repositorio oficial de 2023: más de 12 meses. Reconfirmar vigencia."
+   }
   },
   {
    "slug": "metabase",
@@ -1628,7 +1866,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "",
    "hasDm": false,
    "email": "Hi there,\n\nMetabase is hiring a Federal Account Executive, and that hire will need government and regulated-industry meetings before the territory ramps.\n\nIntentSignal runs signal-based cold email for B2B SaaS. We watch the market for buying signals and book meetings for your reps, so pipeline builds while new hires are still ramping.\n\nWorth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "sales@metabase.com",
+    "area": "Ventas / contratos",
+    "status": "Público — sin prueba de entrega",
+    "source": "https://www.metabase.com/license/commercial/2025-05-29",
+    "note": "Publicado para consultas sobre acuerdo comercial de 29/05/2025: más de 12 meses."
+   }
   },
   {
    "slug": "thoropass",
@@ -1660,7 +1905,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "",
    "hasDm": false,
    "email": "Hi there,\n\nThoropass is hiring a Commercial Account Executive, so pipeline capacity is being built now. Meetings booked this month would fill that seat before it ramps.\n\nIntentSignal runs signal-based cold email for B2B SaaS. We watch the market for buying signals and book meetings for your reps, so pipeline is producing while new SDRs are still ramping.\n\nWorth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "",
+    "area": "Formulario general / alianzas",
+    "status": "Sin correo público encontrado",
+    "source": "https://www.thoropass.com/company/contact",
+    "note": "Formulario oficial general y acceso a programa de partners. No se confirmó correo comercial público."
+   }
   },
   {
    "slug": "campfire",
@@ -1701,7 +1953,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "",
    "hasDm": false,
    "email": "Hi there,\n\nCampfire is hiring a Senior Manager, Growth Campaigns & ABM and has 2 open sales/GTM roles, which suggests outbound is being built out right now.\n\nIntentSignal runs signal-based cold email for B2B SaaS. We watch the market for buying signals and book meetings for your reps, so pipeline can build before those new reps ramp.\n\nWorth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "hello@getcampfire.com",
+    "area": "General / comercial",
+    "status": "Público — sin prueba de entrega",
+    "source": "https://www.getcampfire.com/contact",
+    "note": "Dominio incluido en lista del usuario. Campfire de desarrollo de equipos; no confundir con otras empresas Campfire."
+   }
   },
   {
    "slug": "posthog",
@@ -1733,7 +1992,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "",
    "hasDm": false,
    "email": "Hi there,\n\nPostHog's open Growth Marketer role suggests pipeline is scaling now. IntentSignal runs signal-based cold email for B2B SaaS. We watch the market for buying signals and book meetings for your reps, so enterprise pipeline can start building while a new marketer ramps.\n\nWorth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "sales@posthog.com",
+    "area": "Ventas",
+    "status": "Público — sin prueba de entrega",
+    "source": "https://posthog.com/talk-to-a-human",
+    "note": "Publicado en página oficial Talk to a human."
+   }
   },
   {
    "slug": "rebuy",
@@ -1769,7 +2035,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "",
    "hasDm": false,
    "email": "Hi there,\n\nRebuy is hiring a Director, Revenue Operations and Business Intelligence, which suggests go-to-market is getting formalized before pipeline targets are set.\n\nIntentSignal watches the market for buying signals and books meetings for your reps, so outbound pipeline can start while new SDRs are still ramping.\n\nWould it be worth a 15-min look before the new director sets those targets?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "sales@rebuyengine.com",
+    "area": "Ventas",
+    "status": "Público — sin prueba de entrega",
+    "source": "https://www.rebuyengine.com/pricing",
+    "note": "Se corrige rebuy.com de la lista a rebuyengine.com para la plataforma SaaS de ecommerce. No confundir con reBuy de segunda mano."
+   }
   },
   {
    "slug": "cockroachlabs",
@@ -1803,7 +2076,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "",
    "hasDm": false,
    "email": "Hi there,\n\nCockroach Labs is hiring an Account Executive for the UK, which points to an EMEA pipeline push. Outbound meetings can start before that hire ramps.\n\nIntentSignal watches the market for buying signals and books meetings for your reps through signal-based cold email, so pipeline builds while new reps are still getting up to speed.\n\nWorth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "contact@cockroachlabs.com",
+    "area": "Comercial / producto",
+    "status": "Público — sin prueba de entrega",
+    "source": "https://www.cockroachlabs.com/blog/cockroachdb-dedicated-is-now-generally-available-on-azure/",
+    "note": "Artículo oficial RoachFest 2023: más de 12 meses. Reconfirmar vigencia."
+   }
   },
   {
    "slug": "juro",
@@ -1837,7 +2117,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "",
    "hasDm": false,
    "email": "Hi there,\n\nJuro is hiring an Account Executive, and that seat needs pipeline before the hire ramps. IntentSignal runs signal-based cold email for B2B SaaS: we watch the market for buying signals and book meetings for your reps, so pipeline builds while the new AE gets up to speed.\n\nWorth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "partners@juro.com",
+    "area": "Alianzas / referidos",
+    "status": "Público — sin prueba de entrega",
+    "source": "https://juro.com/terms/juro-referral-programme-terms",
+    "note": "Publicado en términos de referidos; más de 12 meses. Canal de alianzas, no de un decisor."
+   }
   },
   {
    "slug": "appcues",
@@ -1879,7 +2166,14 @@ window.SIGNAL_DATA = {
    "dmTitle": "",
    "hasDm": false,
    "email": "Hi there,\n\nAppcues has an open Account Executive role, which suggests new pipeline capacity is on the way. IntentSignal watches the market for buying signals and books meetings for your reps, so a new AE could have meetings on the calendar from day one instead of waiting through ramp.\n\nWorth a 15-min look?\n\nJose, IntentSignal",
-   "isNew": false
+   "isNew": false,
+   "inbox": {
+    "email": "sales@appcues.com",
+    "area": "Ventas",
+    "status": "Público — sin prueba de entrega",
+    "source": "https://docs.appcues.com/raw-event-data-access",
+    "note": "Publicado para consultas comerciales sobre Enterprise / add-on."
+   }
   }
  ]
 };

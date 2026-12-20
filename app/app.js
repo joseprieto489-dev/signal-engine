@@ -197,7 +197,7 @@
         <span class="rk">${rank}</span>${mono(a)}
         <div class="nm"><b>${esc(a.name)}${status ? `<span class="pill ${status}">${status === "approved" ? "Approved" : "Skipped"}</span>` : ""}</b><small>${esc(a.domain)} · ${esc(a.topJob)}</small>${flags ? `<div class="tags">${flags}</div>` : ""}</div>
         <div class="hz">${a.gtmOpen} open GTM roles${a.gtm14d ? `, ${a.gtm14d} new` : ""}<small>${d !== null ? `Newest post ${d === 0 ? "today" : d === 1 ? "yesterday" : d + " days ago"}` : ""}${a.regions.length ? ` · ${esc(a.regions.join(", "))}` : ""}</small></div>
-        <div class="dm">${found ? `${found} of 3 contacts` : "No contacts yet"}${found ? cm.filter((c) => c.found).map((c) => `<small>${c.name ? `<b>${esc(c.name)}</b> · ` : ""}${esc(c.title)}</small>`).join("") : `<small>${a.score >= 60 ? "Queued for people search" : "Below the 60 search threshold"}</small>`}</div>
+        <div class="dm">${found ? `${found} of 3 contacts` : "No contacts yet"}${found ? cm.filter((c) => c.found).map((c) => `<small>${c.name ? `<b>${esc(c.name)}</b> · ` : ""}${esc(c.title)}</small>`).join("") : `<small>${a.inbox?.email ? `Company inbox: ${esc(a.inbox.email)}` : a.score >= 60 ? "Queued for people search" : "Below the 60 search threshold"}</small>`}</div>
         ${ring(a.score)}
       </li>`;
     }).join("");
@@ -209,6 +209,13 @@
   let cIdx = 0, sIdx = 0, keepTabs = false;
   const S = window.SEQUENCES;
   const CH = { Email: "e", Call: "c", LinkedIn: "l" };
+
+  const inboxHtml = (a) => {
+    const ib = a.inbox;
+    if (!ib) return "";
+    const src = safeUrl(ib.source);
+    return `<p class="inbox"><b>Company channel:</b> ${ib.email ? `${esc(ib.email)} <span class="sub">· public inbox, delivery not tested</span>` : "No public inbox; use the contact form"}${src ? ` · <a href="${src}" target="_blank" rel="noopener">source ↗</a>` : ""}</p>`;
+  };
 
   function renderCommittee(a) {
     const cm = S.committee(a, a.people || []);
@@ -226,6 +233,7 @@
         <dl class="kv">${chan("Work email", c.email, null, c.emailStatus)}${chan("Phone", c.phone)}${chan("LinkedIn", c.linkedin ? "Profile" : "", safeUrl(c.linkedin))}${c.source ? `<dt>Role evidence</dt><dd><a href="${safeUrl(c.source)}" target="_blank" rel="noopener">${esc(c.source.replace(/^https?:\/\/(www\.)?/, "").split("/")[0])} ↗</a>${c.sourceNote ? `<small class="note">${esc(c.sourceNote)}</small>` : ""}</dd>` : c.sourceNote ? `<dt>Source</dt><dd>${esc(c.sourceNote)}</dd>` : ""}</dl>
         <a class="link sm" href="${esc(S.linkedinSearch(a, c.persona))}" target="_blank" rel="noopener">Search this role on LinkedIn ↗</a>
       </div>
+      ${inboxHtml(a)}
       <div class="trio">
         <div><small>Persona</small><p>${esc(P.label)}: ${esc(P.angle)}.</p></div>
         <div><small>Context</small><p>${esc(a.gtmOpen)} GTM roles open${a.gtm14d ? `, ${a.gtm14d} in the last 14 days` : ""}. ${esc(a.flags.map((f) => FLAGS[f]?.label).filter(Boolean).join(", "))}</p></div>

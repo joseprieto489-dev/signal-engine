@@ -99,6 +99,14 @@ def main() -> None:
     rows = list(csv.DictReader(src.open(encoding="utf-8-sig")))
     accounts = build(rows)
     captured = next((r.get("captured_at") for r in rows if r.get("captured_at")), str(date.today()))
+    channels = ROOT / "data" / "company_channels.csv"
+    if channels.exists():
+        ch = {c["company_slug"]: c for c in csv.DictReader(channels.open(encoding="utf-8-sig"))}
+        for a in accounts:
+            c = ch.get(a["slug"])
+            if c:
+                a["inbox"] = {"email": c["inbox"], "area": c["inbox_area"], "status": c["inbox_status"],
+                              "source": c["inbox_source"], "note": c["inbox_note"]}
     if args.private:
         contacts = ROOT / "data" / "contacts.csv"
         people = {}
