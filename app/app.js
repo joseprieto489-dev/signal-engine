@@ -277,6 +277,7 @@
         <div class="parts">
           ${bar("ICP fit", "Clay AI score, weighted 60%", a.fit, 100)}
           ${bar("Timing", "Hiring signals, weighted 40%", a.signal, 100)}
+          <p class="math">0.6 × ${a.fit} fit + 0.4 × ${a.signal} timing = <b>${a.score}</b></p>
         </div>
       </section>
       <section class="ds"><h3>Why now</h3><p class="quote">${esc(a.whyNow)}</p>${a.reason ? `<p class="sub" style="margin-top:12px;font-size:15px">${esc(a.reason)}</p>` : ""}</section>
@@ -404,6 +405,9 @@
 
   /* ---------- Method ---------- */
   function renderMethod() {
+    const ex = accounts[0], lo = [...accounts].filter((a) => a.fit >= 60).sort((a, b) => a.signal - b.signal)[0];
+    if (ex) $("example").innerHTML = `Example: <b>${esc(ex.name)}</b> has fit ${ex.fit} and timing ${ex.signal}, so 0.6 × ${ex.fit} + 0.4 × ${ex.signal} = <b>${ex.score}</b>.` +
+      (lo && lo !== ex ? ` <b>${esc(lo.name)}</b> is a good fit (${lo.fit}) but shows little hiring now (${lo.signal}), so it lands at ${lo.score}: nurture, not ignore.` : "");
     $("gloss").innerHTML = Object.values(FLAGS).map((f) => `<div><dt>${esc(f.label)}</dt><dd>${esc(f.desc)}</dd></div>`).join("");
   }
 

@@ -9,3 +9,4 @@ EMPIEZA_AQUI.md
 data/contacts*.csv
 !data/contacts_template.csv
 app/data.private.js
+data/clay_people*.csv

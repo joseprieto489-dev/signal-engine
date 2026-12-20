@@ -1,4 +1,4 @@
-# Demo script (10 min) — en inglés, con notas en español
+# Demo script (10–11 min) — en inglés, con notas en español
 
 Tono: como si fuera una llamada con un cliente, no un tour de herramientas. Ten abiertos: la tabla de Clay (ordenada por *Final Score*), el dashboard, la terminal en la carpeta del repo y el último reporte.
 
@@ -7,7 +7,9 @@ Tono: como si fuera una llamada con un cliente, no un tour de herramientas. Ten 
 - **23** con Final Score 60+. Top 3: temporal.io 91, chainguard.dev 89, tailscale.com 86.
 - Decision maker encontrado en **9 de 10** cuentas top (ej. Bob Spina, VP Sales en Tailscale; Terry Tripp, CRO en Tines) por ~5 créditos de Clay (0.5 por fila).
 - 84 llamadas de IA (fit + email) con Claude Haiku en tu propia key: menos de USD 0.10 en total.
-- Score final = 60% fit de IA + 40% pre-score del script.
+- Score final = 60% fit de IA + 40% timing del script. Ej.: Temporal 0.6 × 85 + 0.4 × 100 = **91**. Juro: buen fit (62) pero timing 15 → 43, nurture.
+- Tiers: Priority 80+ (**6** cuentas), Hot 60–79, Nurture <60.
+- Buying committee: **64** contactos para las 23 cuentas hot (18 con los 3 roles). Correos = patrón adivinado, marcados *unverified*. Sin teléfonos.
 
 ## 1. The problem (1 min)
 > "I didn't want to show a generic table, so I built IntentSignal's own outbound. The question is: which B2B SaaS companies in your range, $3M to $200M in revenue, need outbound help right now? My signal is hiring. If a company is opening SDR, RevOps or GTM Engineer roles, they're investing in outbound this quarter, and you can book meetings faster than a new SDR ramps."
@@ -24,10 +26,16 @@ Abre `docs/SIGNALS.md` o una fila de `data/signals.csv` con su columna `why_flag
 ## 3. Clay table (3 min)
 Abre una fila con score alto y recórrela de izquierda a derecha.
 > "Each row goes: signal, company profile, AI fit score with a reason and a risk, decision maker, why-now, and the draft. Two cost decisions: the AI columns use our own Anthropic key, so they don't spend data credits, and the people search only runs above a score of 60. And every prompt can only use facts from earlier columns, so the copy can't invent claims."
+Si importaste la tabla `people` (ver `clay/CLAY_TABLE_SETUP.md`, sección 6), ábrela: "Contacts live in Clay too, linked to the account score by domain."
 Muestra el prompt de la columna *Outbound Lead Fit*, la fórmula *Final Score* y la condición de *Find contacts at company* (`Final Score >= 60`).
 
-## 4. Dashboard (1.5 min)
-> "This is what a client's sales lead would actually open: sorted by score, filter by signal, click a row to see the reason, the risk, and the draft. They can export the filtered list."
+## 4. The web app (2 min)
+Abre la app (link de Vercel o el artifact). Overview → clic en Temporal.
+> "This is what the client's sales lead opens every Monday. The matrix is fit against timing: top right is who to call this week. Each account shows the score math, so nobody has to trust a black box: 0.6 times fit plus 0.4 times timing. Below it, the evidence straight from the job posts, then the buying committee: three people per account, picked by what the company is hiring. If they're hiring an SDR manager, that seat is open, so I go to the VP of Sales instead."
+Muestra una secuencia de 8 pasos (email, call, LinkedIn) y el botón Approve.
+> "Nothing is sent from here. A human approves every sequence. The emails are pattern guesses and they're labeled that way; for a real client I'd verify them in Clay before anything goes out."
+Si construiste tu botón **Export approved (N)**, enséñalo aquí:
+> "This button I built myself with Claude Code last week: it exports the approved accounts as a CSV ready to import into HubSpot."
 
 ## 5. Client report (1.5 min)
 Corre `python clay/normalize_export.py data/clay_raw_export.csv` (convierte el export de Clay) y luego `python report/weekly_report.py --current data/clay_export.csv`, y abre el resultado.
