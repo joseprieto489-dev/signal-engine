@@ -356,3 +356,7 @@ button, input, select { font: inherit; color: inherit; }
 .ch.l { background: #a9c3e0; }
 @media (max-width: 560px) { .cad { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .kv .note { display: block; color: var(--mute); font-size: 13.5px; line-height: 1.4; margin-top: 4px; }
+.first .who { color: var(--gold2); font-size: 13.5px; margin-top: 4px; }
+.row .dm b { color: var(--ink); font-weight: 600; }
+.row .dm small + small { margin-top: 2px; }
+.list .divider { list-style: none; padding: 28px 12px 10px; color: var(--gold2); font: 500 22px/1.1 var(--serif); border-bottom: 1px solid var(--line); }

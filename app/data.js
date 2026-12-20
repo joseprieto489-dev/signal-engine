@@ -2,6 +2,7 @@
 window.SIGNAL_DATA = {
  "capturedAt": "2026-12-16",
  "source": "clay_export.csv",
+ "private": false,
  "accounts": [
   {
    "slug": "temporal",

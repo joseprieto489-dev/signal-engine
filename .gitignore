@@ -8,3 +8,4 @@ outreach/contacted.csv
 EMPIEZA_AQUI.md
 data/contacts*.csv
 !data/contacts_template.csv
+app/data.private.js

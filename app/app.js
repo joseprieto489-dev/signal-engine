@@ -3,7 +3,7 @@
 {
   const DATA = window.SIGNAL_DATA || { accounts: [], capturedAt: "" };
   let accounts = DATA.accounts;
-  let privateView = false;
+  let privateView = !!DATA.private;
 
   // Buying signals found in job posts (see docs/SIGNALS.md).
   const FLAGS = {
@@ -65,6 +65,8 @@
     `<div class="bar"><span>${esc(label)}${note ? `<small>${esc(note)}</small>` : ""}</span><b>${n}</b><i style="--w:${Math.round((n / total) * 100)}%"></i></div>`;
 
   const count = (fn) => accounts.filter(fn).length;
+  const foundOf = (a) => window.SEQUENCES.committee(a, a.people || []).filter((c) => c.found);
+  const peopleCount = () => accounts.reduce((t, a) => t + (a.people ? a.people.length : a.hasDm ? 1 : 0), 0);
   const stats = () => {
     const hot = accounts.filter((a) => a.score >= 60);
     const flags = Object.keys(FLAGS)
@@ -98,12 +100,12 @@
     $("figs").innerHTML = [
       ["Companies scanned", s.total],
       ["Hot accounts, 60+", s.hot.length, "g"],
-      ["Hot with a decision maker", s.withDm],
+      [privateView ? `Contacts in ${count((a) => a.people)} accounts` : "Hot with a decision maker", privateView ? peopleCount() : s.withDm],
       ["Hiring fast this fortnight", s.fast],
     ].map(([t, n, c]) => `<div><dt>${t}</dt><dd class="${c || ""}">${n}</dd></div>`).join("");
 
     $("first").innerHTML = accounts.slice(0, 5).map((a, i) =>
-      `<li><a href="#account-${esc(a.slug)}"><span class="n">${i + 1}</span><b>${esc(a.name)}</b><span class="sc">${a.score}</span><p>${esc(a.whyNow)}</p></a></li>`
+      `<li><a href="#account-${esc(a.slug)}"><span class="n">${i + 1}</span><b>${esc(a.name)}</b><span class="sc">${a.score}</span><p>${esc(a.whyNow)}</p>${foundOf(a).some((c) => c.name) ? `<p class="who">${esc(foundOf(a).filter((c) => c.name).map((c) => `${c.name}, ${c.title}`).join(" · "))}</p>` : ""}</a></li>`
     ).join("");
 
     $("n-all").textContent = s.total;
@@ -183,7 +185,8 @@
     const st = store.get();
     $("count").textContent = `Showing ${visible.length} of ${accounts.length} accounts`;
     $("empty").hidden = visible.length > 0;
-    $("list").innerHTML = visible.map((a) => {
+    const withC = visible.filter((a) => foundOf(a).length), without = visible.filter((a) => !foundOf(a).length);
+    const rowsHtml = (arr) => arr.map((a) => {
       const rank = accounts.indexOf(a) + 1;
       const d = daysAgo(a.newest);
       const status = st[a.slug];
@@ -194,10 +197,11 @@
         <span class="rk">${rank}</span>${mono(a)}
         <div class="nm"><b>${esc(a.name)}${status ? `<span class="pill ${status}">${status === "approved" ? "Approved" : "Skipped"}</span>` : ""}</b><small>${esc(a.domain)} · ${esc(a.topJob)}</small>${flags ? `<div class="tags">${flags}</div>` : ""}</div>
         <div class="hz">${a.gtmOpen} open GTM roles${a.gtm14d ? `, ${a.gtm14d} new` : ""}<small>${d !== null ? `Newest post ${d === 0 ? "today" : d === 1 ? "yesterday" : d + " days ago"}` : ""}${a.regions.length ? ` · ${esc(a.regions.join(", "))}` : ""}</small></div>
-        <div class="dm">${found ? `${found} of 3 contacts found` : "No contacts yet"}<small>${found ? esc(cm.filter((c) => c.found).map((c) => c.name || c.title).join(" · ")) : a.score >= 60 ? "Queued for people search" : "Below the 60 search threshold"}</small></div>
+        <div class="dm">${found ? `${found} of 3 contacts` : "No contacts yet"}${found ? cm.filter((c) => c.found).map((c) => `<small>${c.name ? `<b>${esc(c.name)}</b> · ` : ""}${esc(c.title)}</small>`).join("") : `<small>${a.score >= 60 ? "Queued for people search" : "Below the 60 search threshold"}</small>`}</div>
         ${ring(a.score)}
       </li>`;
     }).join("");
+    $("list").innerHTML = rowsHtml(withC) + (without.length ? `<li class="divider">Without contacts yet · ${without.length}</li>` + rowsHtml(without) : "");
   }
 
   /* ---------- Account drawer ---------- */
@@ -546,6 +550,10 @@
   const ro = new ResizeObserver(() => { if (!$("v-overview").hidden) drawMatrix(); });
   ro.observe($("matrix"));
 
+  if (DATA.private) {
+    $("banner").hidden = false;
+    $("banner").textContent = `Private version: ${peopleCount()} contacts with names and emails (emails are unverified guesses). Don't share this link.`;
+  }
   $("foot").textContent = `Data captured ${fmtDate(DATA.capturedAt)} from public Greenhouse, Lever and Ashby job boards, scored in Clay. ${accounts.length} accounts.`;
   renderChips();
   renderMethod();
