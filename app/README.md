@@ -47,21 +47,20 @@ Nothing is uploaded. Approve and Skip are saved in the browser only; nothing is 
 - **Vercel:** New Project, import `signal-engine`, set Root Directory to `app`, framework "Other", deploy.
 - **GitHub Pages:** Settings, Pages, deploy from branch `main`, folder `/ (root)`; the app is at `/app/`.
 
-## Your feature to build with Claude Code
+## Export approved (CRM handoff)
 
-Build this one yourself in Claude Code, so you can show it in the demo as your own work.
+On the Pipeline view, **Export approved (N)** downloads `approved_accounts_YYYY-MM-DD.csv` with the
+accounts you approved (Approve/Skip lives in this browser's localStorage, key `se.status`). One row per
+contact, ready for a HubSpot import: Company name, Company domain name, Score, Why now, Contact name,
+Job title, Email, Email status, LinkedIn, Email subject, Email body (the Day 0 email of that contact's
+sequence). Accounts with no named contact get one row with the public company inbox. The file starts
+with a UTF-8 BOM so Excel shows accents correctly. The button is disabled while N is 0.
 
-**Export approved accounts to CSV for a CRM import.** On the Pipeline view, add a button
-"Export approved (N)" that downloads a CSV of the accounts you approved, with the columns HubSpot
-expects for a company import: Company name, Company domain name, Score, Why now, Decision maker
-title, Email subject, Email body. N updates when you approve or skip.
+## Next small feature to try in Claude Code
 
-A good first prompt:
+**"Approved only" filter.** Add a fourth button to the tier filter that shows only approved accounts,
+so the review list matches what Export approved will download.
 
-> Read app/README.md, app/index.html and app/app.js. On the Pipeline view, add an "Export approved (N)"
-> button next to the Sort control. It builds a CSV of the accounts whose status is "approved" in
-> localStorage (key se.status), with the columns listed in the README, quotes every cell, and downloads
-> it as approved_accounts_YYYY-MM-DD.csv. Keep the existing button styles. Show the button disabled
-> when N is 0. Explain the change to me before you write it.
-
-Then test it: approve three accounts, export, open the file in Excel or Google Sheets.
+> Read app/index.html and app/app.js. Add an "Approved" option to the tier filter on the Pipeline
+> view that shows only accounts whose status is "approved" in localStorage (key se.status). Keep the
+> existing styles. Explain the change to me before you write it.

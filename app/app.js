@@ -180,10 +180,43 @@
     visible.sort((a, b) => (k === "newest" ? String(b.newest).localeCompare(a.newest) : b[k] - a[k]) || b.score - a.score);
   }
 
+  // Export approved accounts as a CSV ready for a HubSpot import: one row per contact,
+  // with the first email of that contact's sequence. Accounts without contacts get one row.
+  const approvedOf = (st = store.get()) => accounts.filter((a) => st[a.slug] === "approved");
+  function updateExport(st) {
+    const n = approvedOf(st).length;
+    const b = $("export");
+    b.textContent = `Export approved (${n})`;
+    b.disabled = n === 0;
+    b.title = n ? `Download ${n} approved account${n === 1 ? "" : "s"} as CSV` : "Approve accounts first";
+  }
+  function exportApproved() {
+    const cols = ["Company name", "Company domain name", "Score", "Why now", "Contact name", "Job title",
+      "Email", "Email status", "LinkedIn", "Email subject", "Email body"];
+    const rows = [];
+    for (const a of approvedOf()) {
+      const found = S.committee(a, a.people || []).filter((c) => c.found);
+      for (const c of found.length ? found : [{ persona: "revenue", title: "", name: "" }]) {
+        const first = S.sequence(a, c)[0];
+        rows.push([a.name, a.domain, a.score, a.whyNow, c.name || "", c.title || "",
+          c.email || a.inbox?.email || "", c.email ? c.emailStatus || "unverified" : a.inbox?.email ? "company inbox" : "",
+          c.linkedin || "", first.subject, first.body]);
+      }
+    }
+    const cell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const csv = "\ufeff" + [cols, ...rows].map((r) => r.map(cell).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const link = Object.assign(document.createElement("a"), { href: url, download: `approved_accounts_${new Date().toISOString().slice(0, 10)}.csv` });
+    document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast(`${rows.length} row${rows.length === 1 ? "" : "s"} exported`);
+  }
+
   function renderPipeline() {
     applyFilters();
     const st = store.get();
     $("count").textContent = `Showing ${visible.length} of ${accounts.length} accounts`;
+    updateExport(st);
     $("empty").hidden = visible.length > 0;
     const withC = visible.filter((a) => foundOf(a).length), without = visible.filter((a) => !foundOf(a).length);
     const rowsHtml = (arr) => arr.map((a) => {
@@ -503,6 +536,7 @@
 
   /* ---------- Events ---------- */
   $("q").addEventListener("input", (e) => { filt.q = e.target.value; renderPipeline(); });
+  $("export").addEventListener("click", exportApproved);
   $("sort").addEventListener("change", (e) => { filt.sort = e.target.value; renderPipeline(); });
   $("tiers").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;

@@ -365,3 +365,4 @@ button, input, select { font: inherit; color: inherit; }
 .math { margin: 2px 0 0; font-size: 13px; color: var(--mute); letter-spacing: .01em; }
 .math b { color: var(--gold); font-weight: 600; }
 #example b { color: var(--gold); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
