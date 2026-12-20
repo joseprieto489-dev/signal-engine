@@ -355,3 +355,4 @@ button, input, select { font: inherit; color: inherit; }
 .ch.c { background: #9fd3b4; }
 .ch.l { background: #a9c3e0; }
 @media (max-width: 560px) { .cad { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kv .note { display: block; color: var(--mute); font-size: 13.5px; line-height: 1.4; margin-top: 4px; }

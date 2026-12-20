@@ -214,12 +214,12 @@
     const step = seq[sIdx];
     const missing = c.found ? (privateView ? "Not found yet" : "Hidden in the public demo") : "Not found yet";
     const chan = (label, v, href, note) => `<dt>${label}</dt><dd>${v ? (href ? `<a href="${href}" target="_blank" rel="noopener">${esc(v)}</a>` : esc(v)) + (note ? ` <span class="sub">· ${esc(note)}</span>` : "") : `<span class="sub">${missing}</span>`}</dd>`;
-    const badge = c.found ? (c.name ? (c.source ? "Public source" : "From Clay") : "Role found by Clay") : c.seatOpen ? "Seat open: hiring now" : "Role to find";
+    const badge = c.found ? (c.name ? (/clay/i.test(c.sourceNote || "") ? "From Clay" : "Public source") : "Role found by Clay") : c.seatOpen ? "Seat open: hiring now" : "Role to find";
     $("cm").innerHTML = `
       <div class="ctabs" role="tablist">${cm.map((x, i) => `<button role="tab" data-c="${i}" aria-selected="${i === cIdx}"><small>Contact ${i + 1} · ${esc(S.PERSONAS[x.persona].label)}</small><b>${esc(x.name || x.title)}</b></button>`).join("")}</div>
       <div class="ccard">
         <div class="ctop"><div><b>${esc(c.name || c.title)}</b><small>${c.name ? esc(c.title) : c.found ? "Name kept out of the public demo" : c.seatOpen ? `They are hiring this role (${esc(c.seatOpen)}), so start with the revenue leader.` : "Target role for this account"}</small></div><span class="badge ${c.found ? "ok" : c.seatOpen ? "warn" : ""}">${badge}</span></div>
-        <dl class="kv">${chan("Work email", c.email, null, c.emailStatus)}${chan("Phone", c.phone)}${chan("LinkedIn", c.linkedin ? "Profile" : "", safeUrl(c.linkedin))}${c.source ? `<dt>Role evidence</dt><dd><a href="${safeUrl(c.source)}" target="_blank" rel="noopener">${esc(c.sourceNote || "Source")}</a></dd>` : ""}</dl>
+        <dl class="kv">${chan("Work email", c.email, null, c.emailStatus)}${chan("Phone", c.phone)}${chan("LinkedIn", c.linkedin ? "Profile" : "", safeUrl(c.linkedin))}${c.source ? `<dt>Role evidence</dt><dd><a href="${safeUrl(c.source)}" target="_blank" rel="noopener">${esc(c.source.replace(/^https?:\/\/(www\.)?/, "").split("/")[0])} ↗</a>${c.sourceNote ? `<small class="note">${esc(c.sourceNote)}</small>` : ""}</dd>` : c.sourceNote ? `<dt>Source</dt><dd>${esc(c.sourceNote)}</dd>` : ""}</dl>
         <a class="link sm" href="${esc(S.linkedinSearch(a, c.persona))}" target="_blank" rel="noopener">Search this role on LinkedIn ↗</a>
       </div>
       <div class="trio">
