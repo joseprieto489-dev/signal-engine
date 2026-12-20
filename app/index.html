@@ -21,6 +21,7 @@
     <a href="#overview" data-v="overview">Overview</a>
     <a href="#pipeline" data-v="pipeline">Pipeline</a>
     <a href="#report" data-v="report">Client report</a>
+    <a href="#results" data-v="results">Results</a>
     <a href="#method" data-v="method">Method</a>
   </nav>
   <label class="btn ghost" for="file" title="Read your Clay export and contacts CSV in this browser to see names, emails and phones">Load private data</label>
@@ -96,6 +97,7 @@
           <label class="sel">Sort
             <select id="sort">
               <option value="score">Final score</option>
+              <option value="now">Priority now (freshness)</option>
               <option value="fit">ICP fit</option>
               <option value="signal">Timing signal</option>
               <option value="gtmOpen">Open GTM roles</option>
@@ -131,6 +133,44 @@
     </div>
   </section>
 
+  <!-- Results and learning loop -->
+  <section id="v-results" class="view" hidden>
+    <div class="band slim">
+      <div class="wrap">
+        <div class="head-row">
+          <h1>Results and learning loop</h1>
+          <div class="actions">
+            <button class="btn ghost" id="sim" type="button" aria-pressed="false">Show simulated outcomes</button>
+            <button class="btn ghost" id="clear-out" type="button">Clear my logged outcomes</button>
+          </div>
+        </div>
+        <p class="sub" id="res-note"></p>
+        <dl class="figs resfigs" id="res-figs"></dl>
+      </div>
+    </div>
+    <div class="band alt">
+      <div class="wrap two">
+        <div>
+          <h2>Deliverability and health checks</h2>
+          <p class="sub">The limits that keep the client's domains out of spam. Checked every week before volume goes up.</p>
+          <ul class="health" id="res-health"></ul>
+        </div>
+        <div>
+          <h2>Does the score predict results?</h2>
+          <p class="sub">Positive-reply rate by tier. If Tier 1 doesn't beat Tier 3, the score needs work, not the copy.</p>
+          <div class="tw"><table class="rtab"><thead><tr><th>Tier</th><th>Rule</th><th>Contacts</th><th>Positive</th></tr></thead><tbody id="res-tiers"></tbody></table></div>
+        </div>
+      </div>
+    </div>
+    <div class="band">
+      <div class="wrap">
+        <h2>Which signals actually work</h2>
+        <p class="sub">Lift = positive-reply rate at accounts with the signal ÷ the overall rate. A signal's points change only with 20+ contacts behind it, by at most half per review, and by hand: the loop suggests, a person decides.</p>
+        <div class="tw"><table class="rtab"><thead><tr><th>Signal</th><th>Contacts</th><th>Positive</th><th>Lift</th><th>Points today</th><th>Suggestion</th></tr></thead><tbody id="res-signals"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
   <!-- Method -->
   <section id="v-method" class="view" hidden>
     <div class="band hero slimhero">
@@ -159,6 +199,8 @@
             <div><b>40%</b><span>Timing</span><small>Hiring signals from the job boards, rescaled so the strongest accounts don't tie.</small></div>
           </div>
           <p class="sub">Final score = 0.6 × fit + 0.4 × timing. Priority is 80 and above, hot is 60 to 79, nurture is below 60.</p>
+          <p class="sub"><b>Priority now</b> adds signal decay: timing is multiplied by freshness, 0.5 ^ (days since the newest GTM post ÷ 30). A post from today keeps 100% of its timing, one from a month ago keeps 50%. Tiers use priority now: Tier 1 gets three contacts and hand-written first lines, Tier 2 two contacts and a custom opener, Tier 3 waits on the watch list.</p>
+          <p class="sub"><b>Data confidence</b> (0–100) is four parts of 25: evidence, freshness, contacts found, and email quality. Only an email that Clay's waterfall marks valid passes the send gate.</p>
           <p class="sub" id="example"></p>
           <p class="sub">Every AI prompt may only use facts from earlier columns, so no claim in a draft is invented.</p>
         </div>

@@ -23,6 +23,13 @@ Other columns: `signal_count` (how many flags), `tools_mentioned` (full stack se
 posts, useful for personalization), `hiring_regions`, and `new_since_last_run` (each run is
 saved in `data/history/`, so the next run marks companies that just appeared).
 
+## Freshness (signal decay)
+
+Signals lose value as the posts age. The app multiplies timing by
+`0.5 ^ (days since the newest GTM post ÷ 30)` to get **priority now**
+(`0.6 × fit + 0.4 × timing × freshness`). Fresh: 14 days or less; cooling: up to 30; stale: older.
+See `docs/EXPERT_UPGRADES.md`.
+
 ## Results on 16 Dec 2026 (40 companies)
 
 - Outbound is core to the new roles: 24 companies

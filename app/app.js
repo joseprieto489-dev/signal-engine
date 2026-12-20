@@ -31,6 +31,78 @@
     return Math.round((new Date(ref[0], ref[1] - 1, ref[2]) - new Date(y, m - 1, day)) / 864e5);
   };
   const tierOf = (s) => (s >= 80 ? "priority" : s >= 60 ? "hot" : "nurture");
+
+  /* ---------- Signal freshness (decay) ----------
+     A hiring signal loses value as the job post ages: the team gets hired, a vendor gets picked.
+     Timing keeps half its weight after HALF_LIFE days, measured from the newest GTM post to the capture date.
+     Priority now = 0.6 × fit + 0.4 × timing × freshness. The Clay final score stays as captured. */
+  const HALF_LIFE = 30;
+  const addDays = (d, n) => {
+    const [y, m, day] = String(d || "").split("-").map(Number);
+    return y ? new Date(y, m - 1, day + n).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
+  };
+  const enrich = (a) => {
+    const d = daysAgo(a.newest);
+    const age = d === null ? 60 : Math.max(0, d);
+    const fresh = Math.pow(0.5, age / HALF_LIFE);
+    return { ...a, age, fresh, now: Math.round(0.6 * a.fit + 0.4 * a.signal * fresh) };
+  };
+  const freshLabel = (a) => (a.age <= 14 ? ["Fresh", "ok"] : a.age <= HALF_LIFE ? ["Cooling", "warn"] : ["Stale", "stale"]);
+
+  // Tiers decide effort, not just order (tiered outbound: research depth, threads, cadence, reply SLA).
+  const PLAYS = {
+    1: { name: "Tier 1", rule: "Priority now 80+", play: "3 contacts, a hand-written first line per person, all 8 touches over 22 days, reply within 4 hours." },
+    2: { name: "Tier 2", rule: "Priority now 60 to 79", play: "2 contacts, a custom opener on the template, emails and LinkedIn only, reply within 24 hours." },
+    3: { name: "Tier 3", rule: "Below 60", play: "Watch list: no outreach yet. Re-check every run and promote when a new signal appears." },
+  };
+  const tierNum = (a) => (a.now >= 80 ? 1 : a.now >= 60 ? 2 : 3);
+
+  // Why now as a chain: what we saw, what it means, what we say. Built only from the job-post data.
+  const NARR = {
+    velocity: { re: /posted in the last/i, means: "They decided to grow pipeline this quarter, and new hires take about 3 months to ramp.", angle: "Offer meetings now, to cover the ramp gap." },
+    outbound_from_scratch: { re: /founding|first|zero|0 to 1|scratch/i, means: "There is no outbound machine yet, so nothing to replace.", angle: "Run outbound for them until the in-house team exists." },
+    outbound_motion: { re: /mention outbound|prospecting/i, means: "Booked meetings are a core KPI for the new hires.", angle: "Talk about the meetings number, not about leads." },
+    outbound_tools: { re: /tools/i, means: "Budget for outbound data and tools already exists.", angle: "Position IntentSignal as getting more out of that stack, not one more tool." },
+    expansion: { re: /regions?/i, means: "New regions need pipeline before local reps are hired and ramped.", angle: "Offer to open one new region with signal-based outbound." },
+    new_sales_leader: { re: /vp|head of sales|cro|leader/i, means: "A new sales leader wants early wins in the first 90 days.", angle: "Lead with a fast pipeline win for the new leader." },
+  };
+  const chainOf = (a) => {
+    const used = new Set();
+    const rows = a.flags.filter((f) => NARR[f]).map((f) => {
+      const ev = a.evidence.find((e, i) => !used.has(i) && NARR[f].re.test(e) && used.add(i));
+      return { label: FLAGS[f]?.label || f, saw: ev ? ev[0].toUpperCase() + ev.slice(1) : FLAGS[f]?.desc.split(".")[0], ...NARR[f] };
+    });
+    if (!rows.length && a.gtmOpen) rows.push({
+      label: "Hiring GTM roles", saw: `${a.gtmOpen} GTM role${a.gtmOpen === 1 ? "" : "s"} open (${a.roles.join(", ")})`,
+      means: "They are adding sales capacity, so pipeline has to grow with it.", angle: "Offer meetings while the new roles are filled.",
+    });
+    return rows;
+  };
+
+  // Data confidence: how much to trust this account before anything is sent. Four parts of 25 points.
+  const emailPts = (c) => {
+    if (!c.email) return 0;
+    const s = c.emailStatus || "";
+    if (/invalid|bounce/i.test(s)) return 0;
+    if (/^(valid|verified|deliverable|safe)/i.test(s)) return 25;
+    if (/catch/i.test(s)) return 14;
+    return 8; // pattern guess, not verified
+  };
+  function quality(a) {
+    const found = foundOf(a);
+    const best = Math.max(0, ...found.map(emailPts));
+    const parts = [
+      ["Evidence", Math.round((Math.min(a.evidence.length, 3) / 3) * 25), `${a.evidence.length} signal${a.evidence.length === 1 ? "" : "s"} with a job-post source`],
+      ["Freshness", Math.round(25 * a.fresh), `newest GTM post ${a.age} day${a.age === 1 ? "" : "s"} old`],
+      ["Contacts", Math.round((found.length / 3) * 25), `${found.length} of 3 buying-committee seats found`],
+      ["Email", best || (a.inbox?.email ? 4 : 0), best === 25 ? "verified work email" : best === 14 ? "catch-all domain, risky" : best ? "pattern guess, not verified" : a.inbox?.email ? "company inbox only" : "no email yet"],
+    ];
+    const total = parts.reduce((t, p) => t + p[1], 0);
+    const gate = best === 25 ? (a.age <= HALF_LIFE ? ["Ready to send", "ok"] : ["Re-check the signal first", "warn"])
+      : found.some((c) => c.email) ? ["Verify emails first", "warn"]
+      : found.length ? ["Find work emails first", "warn"] : ["Find contacts first", ""];
+    return { total, parts, level: total >= 75 ? "High" : total >= 50 ? "Medium" : "Low", gate };
+  }
   const tierColor = (s) => (s >= 80 ? "var(--gold)" : s >= 60 ? "#e9dfc7" : "#6f8479");
 
   // Review decisions live only in this browser.
@@ -240,7 +312,7 @@
       return `<li class="row" tabindex="0" data-s="${esc(a.slug)}">
         <span class="rk">${rank}</span>${mono(a)}
         <div class="nm"><b>${esc(a.name)}${status ? `<span class="pill ${status}">${status === "approved" ? "Approved" : "Skipped"}</span>` : ""}</b><small>${esc(a.domain)} · ${esc(a.topJob)}</small>${flags ? `<div class="tags">${flags}</div>` : ""}</div>
-        <div class="hz">${a.gtmOpen} open GTM roles${a.gtm14d ? `, ${a.gtm14d} new` : ""}<small>${d !== null ? `Newest post ${d === 0 ? "today" : d === 1 ? "yesterday" : d + " days ago"}` : ""}${a.regions.length ? ` · ${esc(a.regions.join(", "))}` : ""}</small></div>
+        <div class="hz">${a.gtmOpen} open GTM roles${a.gtm14d ? `, ${a.gtm14d} new` : ""}<small><span class="fr ${freshLabel(a)[1]}">${freshLabel(a)[0]}</span> ${d !== null ? `newest post ${d === 0 ? "today" : d === 1 ? "yesterday" : d + " days ago"}` : ""} · now ${a.now}</small></div>
         <div class="dm">${found ? `${found} of 3 contacts` : "No contacts yet"}${found ? cm.filter((c) => c.found).map((c) => `<small>${c.name ? `<b>${esc(c.name)}</b> · ` : ""}${esc(c.title)}</small>`).join("") : `<small>${a.inbox?.email ? `Company inbox: ${esc(a.inbox.email)}` : a.score >= 60 ? "Queued for people search" : "Below the 60 search threshold"}</small>`}</div>
         ${ring(a.score)}
       </li>`;
@@ -292,10 +364,18 @@
         <button class="btn ghost" id="copy-step">Copy step</button>
         <button class="btn ghost" id="copy-seq">Copy whole sequence</button>
         <p class="sub">Pause on reply, opt-out, bounce or an open task. Every line uses only facts from the job posts and Clay.</p>
-      </div>`;
+      </div>
+      <div class="oc"><small>Outcome for this contact · log it by hand after the real send happens in the sending tool</small>
+        <div class="seg" role="group" aria-label="Outcome">${Object.entries(OUTCOMES).map(([k, o]) => `<button data-o="${k}" aria-pressed="${outStore.get()[okey(a, c)] === k}">${esc(o.label)}</button>`).join("")}</div></div>`;
     $("copy-step").onclick = () => copy(`${step.subject}\n\n${step.body}`, "Step copied");
     $("copy-seq").onclick = () => copy(seq.map((x, i) => `Step ${i + 1} · Day ${x.day} · ${x.channel}\n${x.subject}\n\n${x.body}`).join("\n\n---\n\n"), "Sequence copied");
     $("cm").querySelectorAll("[data-c]").forEach((b) => (b.onclick = () => { cIdx = +b.dataset.c; sIdx = 0; renderCommittee(a); }));
+    $("cm").querySelectorAll("[data-o]").forEach((b) => (b.onclick = () => {
+      const k = okey(a, c), v = outStore.get()[k] === b.dataset.o ? null : b.dataset.o;
+      outStore.set(k, v);
+      renderCommittee(a);
+      toast(v ? `Logged: ${OUTCOMES[v].label}` : "Outcome cleared");
+    }));
     $("cm").querySelectorAll("[data-step]").forEach((b) => (b.onclick = () => { sIdx = +b.dataset.step; renderCommittee(a); }));
   }
 
@@ -308,6 +388,7 @@
     const i = list.indexOf(a);
     const st = store.get()[a.slug];
     const d = daysAgo(a.newest);
+    const chain = chainOf(a), q = quality(a), fl = freshLabel(a);
     const dr = $("drawer");
     dr.innerHTML = `
       <div class="dh">${mono(a)}<div><h2>${esc(a.name)}</h2><a href="https://${esc(a.domain)}" target="_blank" rel="noopener">${esc(a.domain)}</a></div>
@@ -321,10 +402,20 @@
         <div class="parts">
           ${bar("ICP fit", "Clay AI score, weighted 60%", a.fit, 100)}
           ${bar("Timing", "Hiring signals, weighted 40%", a.signal, 100)}
-          <p class="math">0.6 × ${a.fit} fit + 0.4 × ${a.signal} timing = <b>${a.score}</b></p>
+          ${bar("Freshness", `Half-life ${HALF_LIFE} days · newest post ${a.age} days old`, Math.round(a.fresh * 100), 100)}
+          <p class="math">Clay score: 0.6 × ${a.fit} fit + 0.4 × ${a.signal} timing = <b>${a.score}</b></p>
+          <p class="math">Priority now: 0.6 × ${a.fit} + 0.4 × ${a.signal} × ${a.fresh.toFixed(2)} freshness = <b>${a.now}</b> · ${PLAYS[tierNum(a)].name}</p>
         </div>
       </section>
-      <section class="ds"><h3>Why now</h3><p class="quote">${esc(a.whyNow)}</p>${a.reason ? `<p class="sub" style="margin-top:12px;font-size:15px">${esc(a.reason)}</p>` : ""}</section>
+      <section class="ds"><h3>Why now</h3><p class="quote">${esc(a.whyNow)}</p>${a.reason ? `<p class="sub" style="margin-top:12px;font-size:15px">${esc(a.reason)}</p>` : ""}
+        ${chain.length ? `<div class="chain"><div class="chh"><span>What we saw</span><span>What it means</span><span>What we say</span></div>${chain.map((r) => `<div class="chr"><p><small>${esc(r.label)}</small>${esc(r.saw)}</p><p>${esc(r.means)}</p><p>${esc(r.angle)}</p></div>`).join("")}</div>` : ""}
+        <p class="sub fresh-note"><span class="fr ${fl[1]}">${fl[0]}</span> ${chain.length} independent signal${chain.length === 1 ? "" : "s"} (${chain.length >= 3 ? "strong stack" : chain.length === 2 ? "moderate stack" : "single signal: weakest case"}). ${d !== null ? `The newest GTM post is from ${fmtDate(a.newest)}; this why-now holds until about ${addDays(a.newest, HALF_LIFE)}, then re-check the board before any message.` : ""}</p>
+      </section>
+      <section class="ds"><h3>Data confidence <span class="conf ${q.level.toLowerCase()}">${q.total} · ${q.level}</span></h3>
+        <div class="parts">${q.parts.map(([l, n, note]) => bar(l, note, n, 25)).join("")}</div>
+        <p class="gate"><span class="badge ${q.gate[1]}">${esc(q.gate[0])}</span> Send gate: an email goes out only when Clay's email waterfall marks it <b>valid</b>. Catch-all addresses only for Tier 1, in small volume. Pattern guesses are never sent, to keep bounces under 2%.</p>
+        <p class="gate"><span class="badge">${PLAYS[tierNum(a)].name}</span> ${esc(PLAYS[tierNum(a)].play)}</p>
+      </section>
       ${a.evidence.length ? `<section class="ds"><h3>Evidence from the job posts</h3><ul class="ev">${a.evidence.map((e) => `<li>${esc(e[0].toUpperCase() + e.slice(1))}</li>`).join("")}</ul></section>` : ""}
       <section class="ds"><h3>Hiring</h3>
         <dl class="kv">
@@ -377,6 +468,103 @@
     document.body.style.overflow = "";
   }
 
+  /* ---------- Outcomes and learning loop ----------
+     Outcomes are logged per contact in this browser (key se.outcome). The learning loop compares the
+     positive-reply rate of contacts at accounts with each signal against the overall rate (lift), and
+     suggests new signal points only when there is enough data. Weights change by hand, never automatically. */
+  const OUTCOMES = {
+    meeting: { label: "Meeting booked", reply: true, pos: true },
+    positive: { label: "Positive reply", reply: true, pos: true },
+    notnow: { label: "Not now", reply: true },
+    noreply: { label: "No reply" },
+    bounced: { label: "Bounced" },
+    optout: { label: "Opted out", reply: true },
+  };
+  const POINTS = { velocity: 10, outbound_from_scratch: 10, outbound_motion: 5, outbound_tools: 5, expansion: 5 };
+  const MIN_N = 20;
+  const okey = (a, c) => `${a.slug}:${c.persona}`;
+  const outStore = {
+    get() { try { return JSON.parse(localStorage.getItem("se.outcome") || "{}"); } catch { return {}; } },
+    set(k, v) {
+      const s = outStore.get();
+      if (v) s[k] = v; else delete s[k];
+      try { localStorage.setItem("se.outcome", JSON.stringify(s)); } catch {}
+    },
+  };
+  let simOn = false;
+  const realRecords = () => Object.entries(outStore.get()).map(([k, outcome]) => {
+    const [slug, persona] = k.split(":");
+    return { a: accounts.find((x) => x.slug === slug), persona, outcome };
+  }).filter((r) => r.a && OUTCOMES[r.outcome]);
+
+  // Simulated results for the demo only: deterministic, clearly labeled, never mixed with real ones.
+  function simRecords() {
+    const rnd = (str) => { let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h >>> 0) % 100000) / 100000; };
+    const recs = [];
+    accounts.filter((a) => a.now >= 50).forEach((a) => S.committee(a, a.people || []).forEach((c) => {
+      const has = (f) => a.flags.includes(f);
+      const lift = 1 + (has("velocity") ? 0.9 : 0) + (has("outbound_from_scratch") ? 1.2 : 0) + (has("outbound_tools") ? 0.4 : 0) + (has("outbound_motion") ? 0.15 : 0) - (has("expansion") ? 0.1 : 0);
+      const pos = Math.min(0.4, 0.035 * lift * (0.4 + a.fresh));
+      const r = rnd(a.slug + c.persona);
+      const cuts = [["bounced", 0.015], ["optout", 0.025], ["meeting", 0.025 + pos * 0.45], ["positive", 0.025 + pos], ["notnow", 0.065 + pos]];
+      const hit = cuts.find(([, t]) => r < t);
+      recs.push({ a, persona: c.persona, outcome: hit ? hit[0] : "noreply" });
+    }));
+    return recs;
+  }
+
+  function analyze(recs) {
+    const rate = (xs, f) => (xs.length ? xs.filter(f).length / xs.length : 0);
+    const isPos = (r) => OUTCOMES[r.outcome].pos;
+    const all = rate(recs, isPos);
+    const signals = Object.keys(POINTS).map((f) => {
+      const xs = recs.filter((r) => r.a.flags.includes(f));
+      const p = rate(xs, isPos);
+      const lift = all ? p / all : 0;
+      const enough = xs.length >= MIN_N;
+      const sug = enough ? Math.max(0, Math.round(POINTS[f] * Math.min(1.5, Math.max(0.5, lift)))) : null;
+      return { f, n: xs.length, p, lift, pts: POINTS[f], sug, enough };
+    });
+    const tiers = [1, 2, 3].map((t) => { const xs = recs.filter((r) => tierNum(r.a) === t); return { t, n: xs.length, p: rate(xs, isPos) }; });
+    return {
+      n: recs.length,
+      reply: rate(recs, (r) => OUTCOMES[r.outcome].reply),
+      pos: all,
+      meetings: recs.filter((r) => r.outcome === "meeting").length,
+      bounce: rate(recs, (r) => r.outcome === "bounced"),
+      optout: rate(recs, (r) => r.outcome === "optout"),
+      signals, tiers,
+    };
+  }
+  const pct = (x) => `${(x * 100).toFixed(x && x < 0.1 ? 1 : 0)}%`;
+
+  function renderResults() {
+    const real = realRecords();
+    const recs = simOn ? simRecords() : real;
+    const m = analyze(recs);
+    $("sim").textContent = simOn ? "Hide simulated outcomes" : "Show simulated outcomes";
+    $("sim").setAttribute("aria-pressed", simOn);
+    $("res-note").innerHTML = simOn
+      ? `<b>Simulated outcomes for the demo.</b> No email was sent. This shows how the loop works once real results come in.`
+      : real.length ? `${real.length} outcome${real.length === 1 ? "" : "s"} logged by hand in this browser.`
+      : `Dry run: nothing has been sent, so there are no results yet. Log outcomes on each contact in the account view, or press <b>Show simulated outcomes</b> to see the loop.`;
+    $("res-figs").innerHTML = [
+      ["Contacts worked", m.n],
+      ["Reply rate", pct(m.reply)],
+      ["Positive replies", pct(m.pos), "g"],
+      ["Meetings booked", m.meetings],
+    ].map(([t, n, c]) => `<div><dt>${t}</dt><dd class="${c || ""}">${n}</dd></div>`).join("");
+    const chk = (ok, warn, label, val, rule) => `<li class="${!m.n ? "" : ok ? "ok" : warn ? "warn" : "bad"}"><b>${label}: ${m.n ? val : "–"}</b><span>${rule}</span></li>`;
+    $("res-health").innerHTML = [
+      chk(m.bounce < 0.02, m.bounce < 0.03, "Bounce rate", pct(m.bounce), "Keep under 2%. Above it, pause the mailbox and re-verify the list."),
+      chk(m.optout < 0.01, m.optout < 0.03, "Opt-out rate", pct(m.optout), "Spam complaints must stay under 0.3% (Gmail's limit); aim for 0.1%. Opt-outs are the early warning."),
+      chk(m.reply >= 0.05, m.reply >= 0.03, "Reply rate", pct(m.reply), "3 to 5% is a healthy baseline for cold email; 8%+ is top tier, usually from tight signals."),
+      chk(m.pos >= 0.02, m.pos >= 0.01, "Positive reply rate", pct(m.pos), "The number that pays: positive replies and meetings, not opens."),
+    ].join("");
+    $("res-tiers").innerHTML = m.tiers.map((t) => `<tr><td>${PLAYS[t.t].name}</td><td>${PLAYS[t.t].rule}</td><td class="s">${t.n}</td><td class="s">${t.n ? pct(t.p) : "–"}</td></tr>`).join("");
+    $("res-signals").innerHTML = m.signals.map((r) => `<tr><td>${esc(FLAGS[r.f].label)}</td><td class="s">${r.n}</td><td class="s">${r.n ? pct(r.p) : "–"}</td><td class="s">${r.n && m.pos ? r.lift.toFixed(1) + "×" : "–"}</td><td class="s">+${r.pts}</td><td>${r.enough ? (r.sug === r.pts ? `Keep +${r.pts}` : `<b>Change to +${r.sug}</b>`) : `<span class="sub">Need ${MIN_N}+ contacts</span>`}</td></tr>`).join("");
+  }
+
   /* ---------- Client report ---------- */
   function reportModel() {
     const s = stats();
@@ -385,11 +573,18 @@
     const approved = Object.values(st).filter((v) => v === "approved").length;
     const noDm = s.hot.length - s.withDm;
     const leadRole = s.roles[0]?.[0] || "GTM hiring";
-    return { s, top, approved, noDm, leadRole };
+    const t1 = accounts.filter((a) => tierNum(a) === 1);
+    const stale = s.hot.filter((a) => a.age > HALF_LIFE).sort((a, b) => b.score - a.score);
+    const named = accounts.flatMap((a) => foundOf(a).filter((c) => c.name));
+    const verified = named.filter((c) => emailPts(c) === 25).length;
+    const ready = s.hot.filter((a) => quality(a).gate[0] === "Ready to send").length;
+    const drop = stale[0] ? `${stale[0].name} drops from ${stale[0].score} to ${stale[0].now}` : "";
+    const res = analyze(realRecords());
+    return { s, top, approved, noDm, leadRole, t1, stale, named, verified, ready, drop, res };
   }
 
   function renderReport() {
-    const { s, top, approved, noDm, leadRole } = reportModel();
+    const { s, top, approved, noDm, leadRole, t1, stale, named, verified, ready, drop, res } = reportModel();
     const lead = accounts[0];
     $("paper").innerHTML = `
       <h1>IntentSignal weekly signal report</h1>
@@ -399,16 +594,22 @@
         <div><b>${s.total}</b><span>Companies with GTM hiring signals</span></div>
         <div><b>${s.hot.length}</b><span>Hot accounts, 60+</span></div>
         <div><b>${s.withDm}</b><span>Hot with a decision maker</span></div>
-        <div><b>${approved}</b><span>Messages approved, 0 sent</span></div>
+        <div><b>${t1.length}</b><span>Tier 1 after freshness</span></div>
       </div>
       <h2>The ten accounts to contact first</h2>
       <div class="tw"><table class="stack">
-        <thead><tr><th>#</th><th>Account</th><th>Score</th><th>Decision maker</th><th>Why now</th></tr></thead>
-        <tbody>${top.map((a, i) => `<tr><td>${i + 1}</td><td><a href="#account-${esc(a.slug)}">${esc(a.domain)}</a></td><td class="s">${a.score}</td><td>${a.hasDm ? esc(a.dmName ? `${a.dmName}, ${a.dmTitle}` : a.dmTitle) : "Not found yet"}</td><td>${esc(a.whyNow)}</td></tr>`).join("")}</tbody>
+        <thead><tr><th>#</th><th>Account</th><th>Score</th><th>Now</th><th>Decision maker</th><th>Why now</th></tr></thead>
+        <tbody>${top.map((a, i) => `<tr><td>${i + 1}</td><td><a href="#account-${esc(a.slug)}">${esc(a.domain)}</a></td><td class="s">${a.score}</td><td class="s">${a.now}</td><td>${a.hasDm ? esc(a.dmName ? `${a.dmName}, ${a.dmTitle}` : a.dmTitle) : "Not found yet"}</td><td>${esc(a.whyNow)}</td></tr>`).join("")}</tbody>
       </table></div>
       <h2>What the job posts reveal</h2>
       <div class="bars">${s.flags.map((f) => bar(FLAGS[f.k].label, "", f.n, s.total)).join("")}</div>
       <p style="margin-top:18px">${s.multi.length} accounts show three or more signals at once: ${esc(s.multi.slice(0, 6).map((a) => a.domain).join(", "))}${s.multi.length > 6 ? " and others" : ""}.</p>
+      <h2>Signal freshness</h2>
+      <p>Hiring signals lose value as the posts age, so every score is also shown as <em>priority now</em>, with timing halved every ${HALF_LIFE} days since the newest GTM post. ${stale.length ? `${stale.length} hot account${stale.length === 1 ? " has" : "s have"} no GTM post in the last ${HALF_LIFE} days (${esc(stale.slice(0, 5).map((a) => a.domain).join(", "))}). For example, ${esc(drop)}. I re-check those boards before any message.` : `Every hot account has a GTM post from the last ${HALF_LIFE} days.`}</p>
+      <h2>Data quality and send gate</h2>
+      <p>${named.length ? `${named.length} named contacts found; ${verified} have a verified email.` : "No named contacts in this public version."} Emails are sent only after Clay's email waterfall marks them valid, to keep bounces under 2% and protect your sending domains. ${ready} hot account${ready === 1 ? " is" : "s are"} ready to send today; the rest need verification first.</p>
+      <h2>Results so far</h2>
+      <p>${res.n ? `${res.n} contact${res.n === 1 ? "" : "s"} worked: reply rate ${pct(res.reply)}, positive ${pct(res.pos)}, ${res.meetings} meeting${res.meetings === 1 ? "" : "s"} booked, bounce rate ${pct(res.bounce)}.` : `Dry run: ${approved} sequence${approved === 1 ? "" : "s"} approved, 0 sent.`} Once sends start, each week I compare positive-reply rates by signal and adjust the signal weights by hand when a signal has ${MIN_N}+ contacts.</p>
       <h2>Recommendation for next week</h2>
       <p>Start outreach with the ${s.withDm} hot accounts that already have a decision maker. ${esc(leadRole)} is the most common hiring signal, so the first line should lead with it. ${noDm} hot accounts still have no contact; I will run a second people search on those.</p>
       <h2>What I need from you</h2>
@@ -419,7 +620,7 @@
   }
 
   function reportMarkdown() {
-    const { s, top, approved, noDm, leadRole } = reportModel();
+    const { s, top, approved, noDm, leadRole, t1, stale, named, verified, ready, drop, res } = reportModel();
     const lead = accounts[0];
     return [
       `# IntentSignal weekly signal report`,
@@ -431,12 +632,21 @@
       `- ${s.withDm} of ${s.hot.length} hot accounts have a named decision maker; ${approved} messages approved, 0 sent.`,
       ``,
       `## Top 10 accounts`,
-      `| # | Account | Score | Decision maker | Why now |`,
-      `|---|---|---|---|---|`,
-      ...top.map((a, i) => `| ${i + 1} | ${a.domain} | ${a.score} | ${a.hasDm ? (a.dmName ? `${a.dmName} (${a.dmTitle})` : a.dmTitle) : "—"} | ${a.whyNow} |`),
+      `| # | Account | Score | Now | Decision maker | Why now |`,
+      `|---|---|---|---|---|---|`,
+      ...top.map((a, i) => `| ${i + 1} | ${a.domain} | ${a.score} | ${a.now} | ${a.hasDm ? (a.dmName ? `${a.dmName} (${a.dmTitle})` : a.dmTitle) : "—"} | ${a.whyNow} |`),
       ``,
       `## Buying signals found in job posts`,
       ...s.flags.map((f) => `- ${FLAGS[f.k].label}: ${f.n} companies`),
+      ``,
+      `## Signal freshness`,
+      `${t1.length} Tier 1 accounts after freshness (timing halves every ${HALF_LIFE} days since the newest GTM post).` + (stale.length ? ` ${stale.length} hot accounts have no GTM post in ${HALF_LIFE} days (${stale.slice(0, 5).map((a) => a.domain).join(", ")}); ${drop}. I re-check them before any message.` : ""),
+      ``,
+      `## Data quality and send gate`,
+      `${named.length ? `${named.length} named contacts, ${verified} with a verified email. ` : ""}Emails go out only after Clay's email waterfall marks them valid (bounce target under 2%). ${ready} hot accounts are ready to send today.`,
+      ``,
+      `## Results so far`,
+      res.n ? `${res.n} contacts worked: reply ${pct(res.reply)}, positive ${pct(res.pos)}, ${res.meetings} meetings, bounce ${pct(res.bounce)}.` : `Dry run: ${approved} sequences approved, 0 sent.`,
       ``,
       `## Recommendation for next week`,
       `Start outreach with the ${s.withDm} hot accounts that already have a decision maker. ${leadRole} is the most common hiring signal, so lead the first line with it. ${noDm} hot accounts still have no contact; I'll run a second people search on those.`,
@@ -532,12 +742,13 @@
   function route() {
     const h = location.hash.slice(1) || "overview";
     const acct = h.startsWith("account-") ? h.slice(8) : null;
-    const view = acct ? "pipeline" : ["overview", "pipeline", "report", "method"].includes(h) ? h : "overview";
+    const view = acct ? "pipeline" : ["overview", "pipeline", "report", "results", "method"].includes(h) ? h : "overview";
     document.querySelectorAll(".view").forEach((v) => (v.hidden = v.id !== "v-" + view));
     document.querySelectorAll("#nav a").forEach((a) => (a.dataset.v === view ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
     if (view === "overview") renderOverview();
     if (view === "pipeline") renderPipeline();
     if (view === "report") renderReport();
+    if (view === "results") renderResults();
     if (acct) openAccount(acct);
     else {
       if (current) closeDrawer();
@@ -595,6 +806,11 @@
     if (e.key === "ArrowRight" || e.key === "j") $("next")?.click();
     if (e.key === "ArrowLeft" || e.key === "k") $("prev")?.click();
   });
+  $("sim").addEventListener("click", () => { simOn = !simOn; renderResults(); });
+  $("clear-out").addEventListener("click", () => {
+    try { localStorage.removeItem("se.outcome"); } catch {}
+    simOn = false; renderResults(); toast("Logged outcomes cleared");
+  });
   $("copy-report").addEventListener("click", () => copy(reportMarkdown(), "Report copied as Markdown"));
   if (window.self === window.top) {
     $("print-report").hidden = false;
@@ -620,6 +836,7 @@
     $("banner").textContent = `Private version: ${peopleCount()} contacts with names and emails (emails are unverified guesses). Don't share this link.`;
   }
   $("foot").textContent = `Data captured ${fmtDate(DATA.capturedAt)} from public Greenhouse, Lever and Ashby job boards, scored in Clay. ${accounts.length} accounts.`;
+  accounts = accounts.map(enrich);
   renderChips();
   renderMethod();
   route();

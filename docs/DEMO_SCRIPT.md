@@ -37,6 +37,14 @@ Muestra una secuencia de 8 pasos (email, call, LinkedIn) y el botón Approve.
 Si construiste tu botón **Export approved (N)**, enséñalo aquí:
 > "This button I built myself with Claude Code last week: it exports the approved accounts as a CSV ready to import into HubSpot."
 
+### 4b. Expert layer (1.5 min) — ver docs/EXPERT_UPGRADES.md
+Abre Lemlist en el Pipeline (ordena por **Priority now**).
+> "Signals decay. Lemlist scores 83 in Clay, but its newest GTM post is 33 days old, so priority now is 62 and it drops to Tier 2. Below, the why-now is a chain: what we saw, what it means, what we say, and it has an expiry date."
+Baja a **Data confidence**.
+> "Before I spend a client's domain reputation, I score how much I trust the data. All 64 emails are pattern guesses, so the send gate says verify first. Nothing unverified goes out; bounces stay under 2%."
+Abre **Results** → *Show simulated outcomes*.
+> "This is labeled demo data, nothing was sent. Once real results come in, I check deliverability limits, whether Tier 1 really beats Tier 3, and which signals lift positive replies. Weights change only with 20+ contacts behind a signal, and a person decides."
+
 ## 5. Client report (1.5 min)
 Corre `python clay/normalize_export.py data/clay_raw_export.csv` (convierte el export de Clay) y luego `python report/weekly_report.py --current data/clay_export.csv`, y abre el resultado.
 > "The job is half building and half communicating. This is the weekly update I'd send a VP of Sales: TL;DR, pipeline vs last week, top 10, a recommendation, and what I need from them."
@@ -45,7 +53,7 @@ Corre `python clay/normalize_export.py data/clay_raw_export.csv` (convierte el e
 > "For a real client I'd swap CSV for a Clay webhook on a daily schedule, push approved rows to their CRM, add funding and new-exec signals, and feed replies back into the weights."
 
 ## Preguntas difíciles para ensayar
-- **How do you know the score works?** "Right now it's a hypothesis. With a client I'd track reply and meeting rates by score band for two weeks and re-weight. If 60+ doesn't book more meetings than 40-60, the score is wrong."
+- **How do you know the score works?** "Right now it's a hypothesis. The Results view is built for that: positive-reply rate by tier and lift by signal. If Tier 1 doesn't beat Tier 3, the score is wrong, and I re-weight signals only when each has 20+ contacts behind it."
 - **The client says the leads are bad. What do you do?** "Ask for 10 examples of bad and 10 of good, find which column disagrees with them, usually the ICP prompt, fix it, re-run, and send a short note on what changed."
 - **How would this scale to 10,000 companies?** "Capture is code, so that scales. In Clay, I'd pre-filter by pre-score before enrichment and batch by week to control credits."
 - **What would it cost in Clay credits?** "Only people search spends data credits. At ~30-40% of rows above 60, 1,000 companies is roughly 300-400 lookups."
